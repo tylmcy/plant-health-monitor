@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<table><thead><tr><th>审核时间</th><th>管理员</th><th>观测编号</th><th>审核结果</th></tr></thead><tbody>
+{% for log in page %}<tr><td>{{ log.action_time|date:"Y-m-d H:i:s" }}</td><td>{{ log.user.get_username }}</td><td>#{{ log.object_id }}</td><td>{{ log.change_message }}</td></tr>{% empty %}<tr><td colspan="4">暂无影像审核记录。</td></tr>{% endfor %}
+</tbody></table>
+{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">上一页</a>{% endif %}
+{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">下一页</a>{% endif %}
+{% endblock %}

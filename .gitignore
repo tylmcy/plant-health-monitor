@@ -1,0 +1,13 @@
+.venv/
+node_modules/
+frontend/dist/
+__pycache__/
+db.sqlite3*
+.local-secret
+.DS_Store
+
+.ruff_cache/
+staticfiles/
+
+releases/
+docs/validation/基线分割对照.jpg

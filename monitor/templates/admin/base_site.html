@@ -1,0 +1,28 @@
+{% extends "admin/base_site.html" %}
+{% load static workspace_ui %}
+{% block dark-mode-vars %}{% endblock %}
+{% block responsive %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'monitor/workspace.css' %}">
+{% if not is_popup and user.is_staff %}{% workspace_assets %}{% endif %}
+{% endblock %}
+{% block header %}
+  {% if user.is_staff %}{% directory_context request as directory %}
+    <div id="workspace-navigation" data-catalog="{{ directory.catalog }}"><a href="/">返回管理工作台</a></div>
+  {% endif %}
+{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}
+  {% directory_context request as directory %}
+  <nav class="workspace-return" aria-label="返回导航"><a href="{{ directory.back }}">← 返回{{ directory.label }}</a></nav>
+{% endblock %}
+{% block content_title %}
+  {% with route=request.resolver_match.url_name %}
+    <h1>{% if route == 'auth_user_change' %}账号资料{% elif route == 'auth_group_change' %}角色权限{% elif route == 'monitor_plant_change' %}监测档案详情{% elif route == 'monitor_observation_change' %}监测影像详情{% elif route == 'auth_user_add' %}新建账号{% elif route == 'auth_group_add' %}新建角色组{% elif route == 'monitor_plant_delete' %}确认清理档案{% else %}{{ title }}{% endif %}</h1>
+  {% endwith %}
+{% endblock %}
+
+{% block content_subtitle %}
+  {% if request.resolver_match.url_name == 'monitor_observation_change' %}
+    <h2>{{ original.plant.name }} · {{ original.taken|date:"Y-m-d H:i" }} · 观测 #{{ original.pk }}</h2>
+  {% else %}{{ block.super }}{% endif %}
+{% endblock %}

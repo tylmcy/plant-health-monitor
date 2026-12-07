@@ -1,0 +1,3415 @@
+{
+  "versions": {
+    "opencv": "4.14.0",
+    "numpy": "2.5.5",
+    "pillow": "12.3.0"
+  },
+  "controlled": [
+    {
+      "background": "灰底",
+      "gain": 0.85,
+      "metrics": {
+        "HSV": {
+          "cover": 13.27,
+          "yellow": 20.317,
+          "brown": 17.161
+        },
+        "GrabCut": {
+          "cover": 13.27,
+          "yellow": 20.317,
+          "brown": 17.161
+        }
+      },
+      "counts": {
+        "HSV": {
+          "intersection": 16986,
+          "union": 16986,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            111014,
+            10620,
+            3451,
+            2915
+          ]
+        },
+        "GrabCut": {
+          "intersection": 16986,
+          "union": 16986,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            111014,
+            10620,
+            3451,
+            2915
+          ]
+        }
+      },
+      "scores": {
+        "HSV": 100,
+        "GrabCut": 100
+      }
+    },
+    {
+      "background": "灰底",
+      "gain": 1.0,
+      "metrics": {
+        "HSV": {
+          "cover": 13.27,
+          "yellow": 20.317,
+          "brown": 17.161
+        },
+        "GrabCut": {
+          "cover": 13.27,
+          "yellow": 20.317,
+          "brown": 17.161
+        }
+      },
+      "counts": {
+        "HSV": {
+          "intersection": 16986,
+          "union": 16986,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            111014,
+            10620,
+            3451,
+            2915
+          ]
+        },
+        "GrabCut": {
+          "intersection": 16986,
+          "union": 16986,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            111014,
+            10620,
+            3451,
+            2915
+          ]
+        }
+      },
+      "scores": {
+        "HSV": 100,
+        "GrabCut": 100
+      }
+    },
+    {
+      "background": "灰底",
+      "gain": 1.15,
+      "metrics": {
+        "HSV": {
+          "cover": 13.27,
+          "yellow": 20.317,
+          "brown": 17.161
+        },
+        "GrabCut": {
+          "cover": 13.27,
+          "yellow": 20.317,
+          "brown": 17.161
+        }
+      },
+      "counts": {
+        "HSV": {
+          "intersection": 16986,
+          "union": 16986,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            111014,
+            10620,
+            3451,
+            2915
+          ]
+        },
+        "GrabCut": {
+          "intersection": 16986,
+          "union": 16986,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            111014,
+            10620,
+            3451,
+            2915
+          ]
+        }
+      },
+      "scores": {
+        "HSV": 100,
+        "GrabCut": 100
+      }
+    },
+    {
+      "background": "黄底",
+      "gain": 0.85,
+      "metrics": {
+        "HSV": {
+          "cover": 89.184,
+          "yellow": 88.143,
+          "brown": 2.554
+        },
+        "GrabCut": {
+          "cover": 13.27,
+          "yellow": 20.317,
+          "brown": 17.161
+        }
+      },
+      "counts": {
+        "HSV": {
+          "intersection": 16986,
+          "union": 114156,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            13844,
+            10620,
+            100621,
+            2915
+          ]
+        },
+        "GrabCut": {
+          "intersection": 16986,
+          "union": 16986,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            111014,
+            10620,
+            3451,
+            2915
+          ]
+        }
+      },
+      "scores": {
+        "HSV": 60,
+        "GrabCut": 100
+      }
+    },
+    {
+      "background": "黄底",
+      "gain": 1.0,
+      "metrics": {
+        "HSV": {
+          "cover": 89.184,
+          "yellow": 88.143,
+          "brown": 2.554
+        },
+        "GrabCut": {
+          "cover": 13.27,
+          "yellow": 20.317,
+          "brown": 17.161
+        }
+      },
+      "counts": {
+        "HSV": {
+          "intersection": 16986,
+          "union": 114156,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            13844,
+            10620,
+            100621,
+            2915
+          ]
+        },
+        "GrabCut": {
+          "intersection": 16986,
+          "union": 16986,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            111014,
+            10620,
+            3451,
+            2915
+          ]
+        }
+      },
+      "scores": {
+        "HSV": 60,
+        "GrabCut": 100
+      }
+    },
+    {
+      "background": "黄底",
+      "gain": 1.15,
+      "metrics": {
+        "HSV": {
+          "cover": 89.184,
+          "yellow": 88.143,
+          "brown": 2.554
+        },
+        "GrabCut": {
+          "cover": 13.27,
+          "yellow": 20.317,
+          "brown": 17.161
+        }
+      },
+      "counts": {
+        "HSV": {
+          "intersection": 16986,
+          "union": 114156,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            13844,
+            10620,
+            100621,
+            2915
+          ]
+        },
+        "GrabCut": {
+          "intersection": 16986,
+          "union": 16986,
+          "ref": [
+            111014,
+            10620,
+            3451,
+            2915
+          ],
+          "pred": [
+            111014,
+            10620,
+            3451,
+            2915
+          ]
+        }
+      },
+      "scores": {
+        "HSV": 60,
+        "GrabCut": 100
+      }
+    }
+  ],
+  "plants": {
+    "薄荷叶": [
+      {
+        "file": "薄荷叶/10.1.jpg",
+        "day": "2026-10-01",
+        "metrics": {
+          "HSV": {
+            "cover": 12.05,
+            "yellow": 48.219,
+            "brown": 10.581
+          },
+          "GrabCut": {
+            "cover": 50.625,
+            "yellow": 6.896,
+            "brown": 1.685
+          }
+        },
+        "production": {
+          "yellow": 6.896,
+          "brown": 1.685,
+          "cover": 50.625
+        },
+        "quality": "",
+        "suspect": false,
+        "grid": {
+          "HSV": {
+            "intersection": 2,
+            "union": 9,
+            "ref": [
+              44,
+              2,
+              0,
+              0
+            ],
+            "pred": [
+              37,
+              5,
+              2,
+              2
+            ]
+          },
+          "GrabCut": {
+            "intersection": 2,
+            "union": 21,
+            "ref": [
+              44,
+              2,
+              0,
+              0
+            ],
+            "pred": [
+              25,
+              19,
+              1,
+              1
+            ]
+          }
+        },
+        "primary": {
+          "status": "临时基线"
+        },
+        "sensitivity": {
+          "status": "临时基线"
+        }
+      },
+      {
+        "file": "薄荷叶/10.2.jpg",
+        "day": "2026-10-02",
+        "metrics": {
+          "HSV": {
+            "cover": 13.479,
+            "yellow": 51.685,
+            "brown": 10.923
+          },
+          "GrabCut": {
+            "cover": 34.231,
+            "yellow": 11.789,
+            "brown": 2.713
+          }
+        },
+        "production": {
+          "yellow": 11.789,
+          "brown": 2.713,
+          "cover": 34.231
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 75.03,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "观测不足"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 75.03,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "观测不足"
+        }
+      },
+      {
+        "file": "薄荷叶/10.3.jpg",
+        "day": "2026-10-03",
+        "metrics": {
+          "HSV": {
+            "cover": 16.437,
+            "yellow": 43.711,
+            "brown": 0.858
+          },
+          "GrabCut": {
+            "cover": 42.056,
+            "yellow": 10.057,
+            "brown": 0.332
+          }
+        },
+        "production": {
+          "yellow": 10.057,
+          "brown": 0.332,
+          "cover": 42.056
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 86.82,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "观测不足"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 86.82,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "观测不足"
+        }
+      },
+      {
+        "file": "薄荷叶/10.4.jpg",
+        "day": "2026-10-04",
+        "metrics": {
+          "HSV": {
+            "cover": 16.418,
+            "yellow": 46.62,
+            "brown": 1.044
+          },
+          "GrabCut": {
+            "cover": 51.994,
+            "yellow": 9.154,
+            "brown": 0.308
+          }
+        },
+        "production": {
+          "yellow": 9.154,
+          "brown": 0.308,
+          "cover": 51.994
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 95.48,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 95.48,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "薄荷叶/10.5.jpg",
+        "day": "2026-10-05",
+        "metrics": {
+          "HSV": {
+            "cover": 15.605,
+            "yellow": 41.151,
+            "brown": 0.903
+          },
+          "GrabCut": {
+            "cover": 46.21,
+            "yellow": 8.875,
+            "brown": 0.297
+          }
+        },
+        "production": {
+          "yellow": 8.875,
+          "brown": 0.297,
+          "cover": 46.21
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 92.51,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 92.51,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.6.jpg",
+        "day": "2026-10-06",
+        "metrics": {
+          "HSV": {
+            "cover": 21.349,
+            "yellow": 37.89,
+            "brown": 5.37
+          },
+          "GrabCut": {
+            "cover": 55.052,
+            "yellow": 13.732,
+            "brown": 1.951
+          }
+        },
+        "production": {
+          "yellow": 13.732,
+          "brown": 1.951,
+          "cover": 55.052
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 85.8,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 85.8,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        }
+      },
+      {
+        "file": "薄荷叶/10.7.jpg",
+        "day": "2026-10-07",
+        "metrics": {
+          "HSV": {
+            "cover": 17.098,
+            "yellow": 32.107,
+            "brown": 1.846
+          },
+          "GrabCut": {
+            "cover": 48.585,
+            "yellow": 9.988,
+            "brown": 0.65
+          }
+        },
+        "production": {
+          "yellow": 9.988,
+          "brown": 0.65,
+          "cover": 48.585
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 92.19,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 92.19,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.8.jpg",
+        "day": "2026-10-08",
+        "metrics": {
+          "HSV": {
+            "cover": 16.482,
+            "yellow": 39.461,
+            "brown": 2.132
+          },
+          "GrabCut": {
+            "cover": 51.637,
+            "yellow": 7.106,
+            "brown": 0.467
+          }
+        },
+        "production": {
+          "yellow": 7.106,
+          "brown": 0.467,
+          "cover": 51.637
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.58,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.58,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "薄荷叶/10.9.jpg",
+        "day": "2026-10-09",
+        "metrics": {
+          "HSV": {
+            "cover": 15.422,
+            "yellow": 34.728,
+            "brown": 3.41
+          },
+          "GrabCut": {
+            "cover": 42.99,
+            "yellow": 8.543,
+            "brown": 0.988
+          }
+        },
+        "production": {
+          "yellow": 8.543,
+          "brown": 0.988,
+          "cover": 42.99
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 90.6,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 90.6,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.10.jpg",
+        "day": "2026-10-10",
+        "metrics": {
+          "HSV": {
+            "cover": 23.391,
+            "yellow": 28.674,
+            "brown": 2.118
+          },
+          "GrabCut": {
+            "cover": 55.823,
+            "yellow": 9.455,
+            "brown": 0.68
+          }
+        },
+        "production": {
+          "yellow": 9.455,
+          "brown": 0.68,
+          "cover": 55.823
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 94.88,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 94.88,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.11.jpg",
+        "day": "2026-10-11",
+        "metrics": {
+          "HSV": {
+            "cover": 22.956,
+            "yellow": 29.919,
+            "brown": 0.753
+          },
+          "GrabCut": {
+            "cover": 55.23,
+            "yellow": 12.077,
+            "brown": 0.304
+          }
+        },
+        "production": {
+          "yellow": 12.077,
+          "brown": 0.304,
+          "cover": 55.23
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 89.64,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 89.64,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.12.jpg",
+        "day": "2026-10-12",
+        "metrics": {
+          "HSV": {
+            "cover": 22.21,
+            "yellow": 32.509,
+            "brown": 1.73
+          },
+          "GrabCut": {
+            "cover": 58.783,
+            "yellow": 12.027,
+            "brown": 0.634
+          }
+        },
+        "production": {
+          "yellow": 12.027,
+          "brown": 0.634,
+          "cover": 58.783
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 89.74,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 89.74,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.13.jpg",
+        "day": "2026-10-13",
+        "metrics": {
+          "HSV": {
+            "cover": 19.548,
+            "yellow": 37.667,
+            "brown": 1.943
+          },
+          "GrabCut": {
+            "cover": 56.43,
+            "yellow": 12.624,
+            "brown": 0.673
+          }
+        },
+        "production": {
+          "yellow": 12.624,
+          "brown": 0.673,
+          "cover": 56.43
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 88.54,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 88.54,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.14.jpg",
+        "day": "2026-10-14",
+        "metrics": {
+          "HSV": {
+            "cover": 13.53,
+            "yellow": 42.985,
+            "brown": 49.202
+          },
+          "GrabCut": {
+            "cover": 39.114,
+            "yellow": 3.334,
+            "brown": 2.398
+          }
+        },
+        "production": {
+          "yellow": 3.334,
+          "brown": 2.398,
+          "cover": 39.114
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 89.36,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 89.36,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.15.jpg",
+        "day": "2026-10-15",
+        "metrics": {
+          "HSV": {
+            "cover": 13.451,
+            "yellow": 48.865,
+            "brown": 42.22
+          },
+          "GrabCut": {
+            "cover": 34.7,
+            "yellow": 4.579,
+            "brown": 2.233
+          }
+        },
+        "production": {
+          "yellow": 4.579,
+          "brown": 2.233,
+          "cover": 34.7
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 86.16,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 86.16,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.16.jpg",
+        "day": "2026-10-16",
+        "metrics": {
+          "HSV": {
+            "cover": 19.983,
+            "yellow": 94.318,
+            "brown": 5.413
+          },
+          "GrabCut": {
+            "cover": 59.662,
+            "yellow": 19.318,
+            "brown": 1.242
+          }
+        },
+        "production": {
+          "yellow": 19.318,
+          "brown": 1.242,
+          "cover": 59.662
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 75.16,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "持续下降"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 75.16,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "持续下降"
+        }
+      },
+      {
+        "file": "薄荷叶/10.17.jpg",
+        "day": "2026-10-17",
+        "metrics": {
+          "HSV": {
+            "cover": 10.364,
+            "yellow": 77.266,
+            "brown": 16.621
+          },
+          "GrabCut": {
+            "cover": 53.682,
+            "yellow": 6.818,
+            "brown": 0.505
+          }
+        },
+        "production": {
+          "yellow": 6.818,
+          "brown": 0.505,
+          "cover": 53.682
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.18.jpg",
+        "day": "2026-10-18",
+        "metrics": {
+          "HSV": {
+            "cover": 10.43,
+            "yellow": 84.594,
+            "brown": 8.982
+          },
+          "GrabCut": {
+            "cover": 54.474,
+            "yellow": 6.925,
+            "brown": 0.235
+          }
+        },
+        "production": {
+          "yellow": 6.925,
+          "brown": 0.235,
+          "cover": 54.474
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.94,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.94,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.19.jpg",
+        "day": "2026-10-19",
+        "metrics": {
+          "HSV": {
+            "cover": 14.395,
+            "yellow": 20.794,
+            "brown": 75.287
+          },
+          "GrabCut": {
+            "cover": 38.993,
+            "yellow": 4.361,
+            "brown": 0.03
+          }
+        },
+        "production": {
+          "yellow": 4.361,
+          "brown": 0.03,
+          "cover": 38.993
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 90.69,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 90.69,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        }
+      },
+      {
+        "file": "薄荷叶/10.20.jpg",
+        "day": "2026-10-20",
+        "metrics": {
+          "HSV": {
+            "cover": 15.789,
+            "yellow": 82.613,
+            "brown": 15.648
+          },
+          "GrabCut": {
+            "cover": 40.645,
+            "yellow": 6.525,
+            "brown": 0.021
+          }
+        },
+        "production": {
+          "yellow": 6.525,
+          "brown": 0.021,
+          "cover": 40.645
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 92.02,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 92.02,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.21.jpg",
+        "day": "2026-10-21",
+        "metrics": {
+          "HSV": {
+            "cover": 12.043,
+            "yellow": 69.538,
+            "brown": 26.753
+          },
+          "GrabCut": {
+            "cover": 42.191,
+            "yellow": 5.37,
+            "brown": 0.062
+          }
+        },
+        "production": {
+          "yellow": 5.37,
+          "brown": 0.062,
+          "cover": 42.191
+        },
+        "quality": "",
+        "suspect": false,
+        "grid": {
+          "HSV": {
+            "intersection": 1,
+            "union": 9,
+            "ref": [
+              47,
+              1,
+              0,
+              0
+            ],
+            "pred": [
+              39,
+              0,
+              8,
+              1
+            ]
+          },
+          "GrabCut": {
+            "intersection": 1,
+            "union": 21,
+            "ref": [
+              47,
+              1,
+              0,
+              0
+            ],
+            "pred": [
+              27,
+              18,
+              3,
+              0
+            ]
+          }
+        },
+        "primary": {
+          "status": "评分",
+          "score": 93.25,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 93.25,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.22.jpg",
+        "day": "2026-10-22",
+        "metrics": {
+          "HSV": {
+            "cover": 11.511,
+            "yellow": 77.141,
+            "brown": 19.487
+          },
+          "GrabCut": {
+            "cover": 44.274,
+            "yellow": 6.836,
+            "brown": 0.175
+          }
+        },
+        "production": {
+          "yellow": 6.836,
+          "brown": 0.175,
+          "cover": 44.274
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 94.92,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 94.92,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.23.jpg",
+        "day": "2026-10-23",
+        "metrics": {
+          "HSV": {
+            "cover": 12.04,
+            "yellow": 69.721,
+            "brown": 27.127
+          },
+          "GrabCut": {
+            "cover": 41.923,
+            "yellow": 6.85,
+            "brown": 0.08
+          }
+        },
+        "production": {
+          "yellow": 6.85,
+          "brown": 0.08,
+          "cover": 41.923
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 93.04,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 93.04,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.24.jpg",
+        "day": "2026-10-24",
+        "metrics": {
+          "HSV": {
+            "cover": 27.71,
+            "yellow": 73.623,
+            "brown": 23.022
+          },
+          "GrabCut": {
+            "cover": 63.004,
+            "yellow": 19.38,
+            "brown": 0.037
+          }
+        },
+        "production": {
+          "yellow": 19.38,
+          "brown": 0.037,
+          "cover": 63.004
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 75.03,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "持续下降"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 75.03,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "持续下降"
+        }
+      },
+      {
+        "file": "薄荷叶/10.25.jpg",
+        "day": "2026-10-25",
+        "metrics": {
+          "HSV": {
+            "cover": 28.142,
+            "yellow": 72.074,
+            "brown": 24.734
+          },
+          "GrabCut": {
+            "cover": 61.28,
+            "yellow": 20.302,
+            "brown": 0.029
+          }
+        },
+        "production": {
+          "yellow": 20.302,
+          "brown": 0.029,
+          "cover": 61.28
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 73.19,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "持续下降"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 73.19,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "持续下降"
+        }
+      },
+      {
+        "file": "薄荷叶/10.26.jpg",
+        "day": "2026-10-26",
+        "metrics": {
+          "HSV": {
+            "cover": 27.441,
+            "yellow": 75.565,
+            "brown": 21.031
+          },
+          "GrabCut": {
+            "cover": 54.465,
+            "yellow": 19.204,
+            "brown": 0.221
+          }
+        },
+        "production": {
+          "yellow": 19.204,
+          "brown": 0.221,
+          "cover": 54.465
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 75.38,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 75.38,
+          "absolute": "关注",
+          "temporal": "关注",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.27.jpg",
+        "day": "2026-10-27",
+        "metrics": {
+          "HSV": {
+            "cover": 21.136,
+            "yellow": 74.247,
+            "brown": 8.861
+          },
+          "GrabCut": {
+            "cover": 43.431,
+            "yellow": 2.154,
+            "brown": 0.012
+          }
+        },
+        "production": {
+          "yellow": 2.154,
+          "brown": 0.012,
+          "cover": 43.431
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 94.24,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 94.24,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "薄荷叶/10.28.jpg",
+        "day": "2026-10-28",
+        "metrics": {
+          "HSV": {
+            "cover": 20.878,
+            "yellow": 75.86,
+            "brown": 6.827
+          },
+          "GrabCut": {
+            "cover": 44.232,
+            "yellow": 1.779,
+            "brown": 0.049
+          }
+        },
+        "production": {
+          "yellow": 1.779,
+          "brown": 0.049,
+          "cover": 44.232
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 94.89,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 94.89,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "薄荷叶/10.29.jpg",
+        "day": "2026-10-29",
+        "metrics": {
+          "HSV": {
+            "cover": 21.035,
+            "yellow": 76.382,
+            "brown": 6.305
+          },
+          "GrabCut": {
+            "cover": 22.754,
+            "yellow": 2.104,
+            "brown": 0.033
+          }
+        },
+        "production": {
+          "yellow": 2.104,
+          "brown": 0.033,
+          "cover": 22.754
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 80,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 80,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.30.jpg",
+        "day": "2026-10-30",
+        "metrics": {
+          "HSV": {
+            "cover": 20.868,
+            "yellow": 78.022,
+            "brown": 4.473
+          },
+          "GrabCut": {
+            "cover": 47.705,
+            "yellow": 1.567,
+            "brown": 0.009
+          }
+        },
+        "production": {
+          "yellow": 1.567,
+          "brown": 0.009,
+          "cover": 47.705
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 97.66,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 97.66,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/10.31.jpg",
+        "day": "2026-10-31",
+        "metrics": {
+          "HSV": {
+            "cover": 20.449,
+            "yellow": 74.073,
+            "brown": 16.215
+          },
+          "GrabCut": {
+            "cover": 57.456,
+            "yellow": 8.05,
+            "brown": 0.034
+          }
+        },
+        "production": {
+          "yellow": 8.05,
+          "brown": 0.034,
+          "cover": 57.456
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 97.69,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 97.69,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "薄荷叶/11.1.jpg",
+        "day": "2026-11-01",
+        "metrics": {
+          "HSV": {
+            "cover": 20.518,
+            "yellow": 69.741,
+            "brown": 20.75
+          },
+          "GrabCut": {
+            "cover": 54.531,
+            "yellow": 8.65,
+            "brown": 0.087
+          }
+        },
+        "production": {
+          "yellow": 8.65,
+          "brown": 0.087,
+          "cover": 54.531
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 96.49,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 96.49,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/11.2.jpg",
+        "day": "2026-11-02",
+        "metrics": {
+          "HSV": {
+            "cover": 19.958,
+            "yellow": 73.056,
+            "brown": 17.043
+          },
+          "GrabCut": {
+            "cover": 52.094,
+            "yellow": 7.674,
+            "brown": 0.046
+          }
+        },
+        "production": {
+          "yellow": 7.674,
+          "brown": 0.046,
+          "cover": 52.094
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 98.44,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 98.44,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/11.3.jpg",
+        "day": "2026-11-03",
+        "metrics": {
+          "HSV": {
+            "cover": 19.969,
+            "yellow": 78.093,
+            "brown": 12.561
+          },
+          "GrabCut": {
+            "cover": 59.493,
+            "yellow": 8.274,
+            "brown": 0.03
+          }
+        },
+        "production": {
+          "yellow": 8.274,
+          "brown": 0.03,
+          "cover": 59.493
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 97.24,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 97.24,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/11.4.jpg",
+        "day": "2026-11-04",
+        "metrics": {
+          "HSV": {
+            "cover": 17.595,
+            "yellow": 46.512,
+            "brown": 13.921
+          },
+          "GrabCut": {
+            "cover": 33.799,
+            "yellow": 1.838,
+            "brown": 0.495
+          }
+        },
+        "production": {
+          "yellow": 1.838,
+          "brown": 0.495,
+          "cover": 33.799
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 86.54,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 86.54,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        }
+      },
+      {
+        "file": "薄荷叶/11.5.jpg",
+        "day": "2026-11-05",
+        "metrics": {
+          "HSV": {
+            "cover": 20.853,
+            "yellow": 67.58,
+            "brown": 15.51
+          },
+          "GrabCut": {
+            "cover": 61.897,
+            "yellow": 9.69,
+            "brown": 0.109
+          }
+        },
+        "production": {
+          "yellow": 9.69,
+          "brown": 0.109,
+          "cover": 61.897
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 94.41,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 94.41,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/11.6.jpg",
+        "day": "2026-11-06",
+        "metrics": {
+          "HSV": {
+            "cover": 15.15,
+            "yellow": 57.347,
+            "brown": 0.293
+          },
+          "GrabCut": {
+            "cover": 24.643,
+            "yellow": 1.934,
+            "brown": 0.003
+          }
+        },
+        "production": {
+          "yellow": 1.934,
+          "brown": 0.003,
+          "cover": 24.643
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 80,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 80,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/11.7.jpg",
+        "day": "2026-11-07",
+        "metrics": {
+          "HSV": {
+            "cover": 15.074,
+            "yellow": 57.42,
+            "brown": 0.373
+          },
+          "GrabCut": {
+            "cover": 24.664,
+            "yellow": 2.134,
+            "brown": 0.005
+          }
+        },
+        "production": {
+          "yellow": 2.134,
+          "brown": 0.005,
+          "cover": 24.664
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 80,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 80,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "薄荷叶/11.8.jpg",
+        "day": "2026-11-08",
+        "metrics": {
+          "HSV": {
+            "cover": 15.46,
+            "yellow": 59.507,
+            "brown": 0.368
+          },
+          "GrabCut": {
+            "cover": 24.986,
+            "yellow": 3.67,
+            "brown": 0.004
+          }
+        },
+        "production": {
+          "yellow": 3.67,
+          "brown": 0.004,
+          "cover": 24.986
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 80,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 80,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      }
+    ],
+    "绿萝": [
+      {
+        "file": "绿萝/10.1.jpg",
+        "day": "2026-10-01",
+        "metrics": {
+          "HSV": {
+            "cover": 31.299,
+            "yellow": 16.889,
+            "brown": 1.533
+          },
+          "GrabCut": {
+            "cover": 29.279,
+            "yellow": 2.683,
+            "brown": 0.093
+          }
+        },
+        "production": {
+          "yellow": 2.683,
+          "brown": 0.093,
+          "cover": 29.279
+        },
+        "quality": "",
+        "suspect": false,
+        "grid": {
+          "HSV": {
+            "intersection": 11,
+            "union": 14,
+            "ref": [
+              34,
+              11,
+              0,
+              0
+            ],
+            "pred": [
+              31,
+              11,
+              3,
+              0
+            ]
+          },
+          "GrabCut": {
+            "intersection": 11,
+            "union": 11,
+            "ref": [
+              34,
+              11,
+              0,
+              0
+            ],
+            "pred": [
+              34,
+              11,
+              0,
+              0
+            ]
+          }
+        },
+        "primary": {
+          "status": "临时基线"
+        },
+        "sensitivity": {
+          "status": "临时基线"
+        }
+      },
+      {
+        "file": "绿萝/10.2.jpg",
+        "day": "2026-10-02",
+        "metrics": {
+          "HSV": {
+            "cover": 28.891,
+            "yellow": 20.401,
+            "brown": 1.202
+          },
+          "GrabCut": {
+            "cover": 43.106,
+            "yellow": 1.6,
+            "brown": 0.026
+          }
+        },
+        "production": {
+          "yellow": 1.6,
+          "brown": 0.026,
+          "cover": 43.106
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "观测不足"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "观测不足"
+        }
+      },
+      {
+        "file": "绿萝/10.3.jpg",
+        "day": "2026-10-03",
+        "metrics": {
+          "HSV": {
+            "cover": 31.349,
+            "yellow": 12.12,
+            "brown": 0.116
+          },
+          "GrabCut": {
+            "cover": 32.431,
+            "yellow": 0.727,
+            "brown": 0.001
+          }
+        },
+        "production": {
+          "yellow": 0.727,
+          "brown": 0.001,
+          "cover": 32.431
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "观测不足"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "观测不足"
+        }
+      },
+      {
+        "file": "绿萝/10.4.jpg",
+        "day": "2026-10-04",
+        "metrics": {
+          "HSV": {
+            "cover": 30.545,
+            "yellow": 10.554,
+            "brown": 0.093
+          },
+          "GrabCut": {
+            "cover": 33.14,
+            "yellow": 0.617,
+            "brown": 0.002
+          }
+        },
+        "production": {
+          "yellow": 0.617,
+          "brown": 0.002,
+          "cover": 33.14
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.5.jpg",
+        "day": "2026-10-05",
+        "metrics": {
+          "HSV": {
+            "cover": 29.669,
+            "yellow": 9.21,
+            "brown": 0.614
+          },
+          "GrabCut": {
+            "cover": 33.289,
+            "yellow": 0.427,
+            "brown": 0.001
+          }
+        },
+        "production": {
+          "yellow": 0.427,
+          "brown": 0.001,
+          "cover": 33.289
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.6.jpg",
+        "day": "2026-10-06",
+        "metrics": {
+          "HSV": {
+            "cover": 37.971,
+            "yellow": 17.882,
+            "brown": 1.542
+          },
+          "GrabCut": {
+            "cover": 35.641,
+            "yellow": 2.834,
+            "brown": 0.098
+          }
+        },
+        "production": {
+          "yellow": 2.834,
+          "brown": 0.098,
+          "cover": 35.641
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.69,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.69,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.7.jpg",
+        "day": "2026-10-07",
+        "metrics": {
+          "HSV": {
+            "cover": 36.997,
+            "yellow": 15.455,
+            "brown": 3.325
+          },
+          "GrabCut": {
+            "cover": 40.34,
+            "yellow": 11.435,
+            "brown": 0.554
+          }
+        },
+        "production": {
+          "yellow": 11.435,
+          "brown": 0.554,
+          "cover": 40.34
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 81.58,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 81.58,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        }
+      },
+      {
+        "file": "绿萝/10.8.jpg",
+        "day": "2026-10-08",
+        "metrics": {
+          "HSV": {
+            "cover": 36.818,
+            "yellow": 15.381,
+            "brown": 3.327
+          },
+          "GrabCut": {
+            "cover": 35.914,
+            "yellow": 3.407,
+            "brown": 0.184
+          }
+        },
+        "production": {
+          "yellow": 3.407,
+          "brown": 0.184,
+          "cover": 35.914
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 98.37,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 98.37,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.9.jpg",
+        "day": "2026-10-09",
+        "metrics": {
+          "HSV": {
+            "cover": 31.055,
+            "yellow": 15.441,
+            "brown": 3.794
+          },
+          "GrabCut": {
+            "cover": 28.523,
+            "yellow": 2.384,
+            "brown": 0.226
+          }
+        },
+        "production": {
+          "yellow": 2.384,
+          "brown": 0.226,
+          "cover": 28.523
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.13,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.13,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "绿萝/10.10.jpg",
+        "day": "2026-10-10",
+        "metrics": {
+          "HSV": {
+            "cover": 31.492,
+            "yellow": 14.768,
+            "brown": 4.962
+          },
+          "GrabCut": {
+            "cover": 32.953,
+            "yellow": 10.549,
+            "brown": 1.047
+          }
+        },
+        "production": {
+          "yellow": 10.549,
+          "brown": 1.047,
+          "cover": 32.953
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 82.36,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 82.36,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.11.jpg",
+        "day": "2026-10-11",
+        "metrics": {
+          "HSV": {
+            "cover": 41.56,
+            "yellow": 14.555,
+            "brown": 1.199
+          },
+          "GrabCut": {
+            "cover": 40.111,
+            "yellow": 1.975,
+            "brown": 0.016
+          }
+        },
+        "production": {
+          "yellow": 1.975,
+          "brown": 0.016,
+          "cover": 40.111
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.12.jpg",
+        "day": "2026-10-12",
+        "metrics": {
+          "HSV": {
+            "cover": 42.699,
+            "yellow": 16.483,
+            "brown": 0.3
+          },
+          "GrabCut": {
+            "cover": 39.55,
+            "yellow": 2.177,
+            "brown": 0.004
+          }
+        },
+        "production": {
+          "yellow": 2.177,
+          "brown": 0.004,
+          "cover": 39.55
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.13.jpg",
+        "day": "2026-10-13",
+        "metrics": {
+          "HSV": {
+            "cover": 42.362,
+            "yellow": 8.1,
+            "brown": 0.37
+          },
+          "GrabCut": {
+            "cover": 44.352,
+            "yellow": 0.814,
+            "brown": 0.002
+          }
+        },
+        "production": {
+          "yellow": 0.814,
+          "brown": 0.002,
+          "cover": 44.352
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.14.jpg",
+        "day": "2026-10-14",
+        "metrics": {
+          "HSV": {
+            "cover": 20.204,
+            "yellow": 0.1,
+            "brown": 0.0
+          },
+          "GrabCut": {
+            "cover": 32.847,
+            "yellow": 0.049,
+            "brown": 0.0
+          }
+        },
+        "production": {
+          "yellow": 0.049,
+          "brown": 0.0,
+          "cover": 32.847
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 100,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.15.jpg",
+        "day": "2026-10-15",
+        "metrics": {
+          "HSV": {
+            "cover": 14.831,
+            "yellow": 15.169,
+            "brown": 10.309
+          },
+          "GrabCut": {
+            "cover": 34.138,
+            "yellow": 6.027,
+            "brown": 1.194
+          }
+        },
+        "production": {
+          "yellow": 6.027,
+          "brown": 1.194,
+          "cover": 34.138
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 91.11,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 91.11,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.16.jpg",
+        "day": "2026-10-16",
+        "metrics": {
+          "HSV": {
+            "cover": 14.598,
+            "yellow": 15.276,
+            "brown": 9.811
+          },
+          "GrabCut": {
+            "cover": 33.244,
+            "yellow": 6.415,
+            "brown": 1.334
+          }
+        },
+        "production": {
+          "yellow": 6.415,
+          "brown": 1.334,
+          "cover": 33.244
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 90.06,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 90.06,
+          "absolute": "正常",
+          "temporal": "关注",
+          "trend": "持续下降"
+        }
+      },
+      {
+        "file": "绿萝/10.17.jpg",
+        "day": "2026-10-17",
+        "metrics": {
+          "HSV": {
+            "cover": 14.679,
+            "yellow": 15.423,
+            "brown": 10.442
+          },
+          "GrabCut": {
+            "cover": 33.153,
+            "yellow": 6.286,
+            "brown": 1.403
+          }
+        },
+        "production": {
+          "yellow": 6.286,
+          "brown": 1.403,
+          "cover": 33.153
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 90.17,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 90.17,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.18.jpg",
+        "day": "2026-10-18",
+        "metrics": {
+          "HSV": {
+            "cover": 18.211,
+            "yellow": 20.643,
+            "brown": 1.829
+          },
+          "GrabCut": {
+            "cover": 44.376,
+            "yellow": 7.529,
+            "brown": 0.709
+          }
+        },
+        "production": {
+          "yellow": 7.529,
+          "brown": 0.709,
+          "cover": 44.376
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 89.08,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 89.08,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.19.jpg",
+        "day": "2026-10-19",
+        "metrics": {
+          "HSV": {
+            "cover": 18.51,
+            "yellow": 24.71,
+            "brown": 2.526
+          },
+          "GrabCut": {
+            "cover": 36.994,
+            "yellow": 9.608,
+            "brown": 0.041
+          }
+        },
+        "production": {
+          "yellow": 9.608,
+          "brown": 0.041,
+          "cover": 36.994
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 86.15,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 86.15,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.20.jpg",
+        "day": "2026-10-20",
+        "metrics": {
+          "HSV": {
+            "cover": 18.59,
+            "yellow": 23.563,
+            "brown": 1.581
+          },
+          "GrabCut": {
+            "cover": 36.506,
+            "yellow": 10.477,
+            "brown": 0.754
+          }
+        },
+        "production": {
+          "yellow": 10.477,
+          "brown": 0.754,
+          "cover": 36.506
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 83.09,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 83.09,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.21.jpg",
+        "day": "2026-10-21",
+        "metrics": {
+          "HSV": {
+            "cover": 18.591,
+            "yellow": 22.604,
+            "brown": 2.348
+          },
+          "GrabCut": {
+            "cover": 37.274,
+            "yellow": 9.049,
+            "brown": 0.044
+          }
+        },
+        "production": {
+          "yellow": 9.049,
+          "brown": 0.044,
+          "cover": 37.274
+        },
+        "quality": "",
+        "suspect": false,
+        "grid": {
+          "HSV": {
+            "intersection": 4,
+            "union": 8,
+            "ref": [
+              38,
+              5,
+              0,
+              0
+            ],
+            "pred": [
+              36,
+              4,
+              3,
+              0
+            ]
+          },
+          "GrabCut": {
+            "intersection": 5,
+            "union": 13,
+            "ref": [
+              38,
+              5,
+              0,
+              0
+            ],
+            "pred": [
+              30,
+              12,
+              1,
+              0
+            ]
+          }
+        },
+        "primary": {
+          "status": "评分",
+          "score": 87.27,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 87.27,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.22.jpg",
+        "day": "2026-10-22",
+        "metrics": {
+          "HSV": {
+            "cover": 15.482,
+            "yellow": 21.215,
+            "brown": 12.59
+          },
+          "GrabCut": {
+            "cover": 35.883,
+            "yellow": 1.776,
+            "brown": 0.268
+          }
+        },
+        "production": {
+          "yellow": 1.776,
+          "brown": 0.268,
+          "cover": 35.883
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.65,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.65,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "绿萝/10.23.jpg",
+        "day": "2026-10-23",
+        "metrics": {
+          "HSV": {
+            "cover": 16.647,
+            "yellow": 19.726,
+            "brown": 21.339
+          },
+          "GrabCut": {
+            "cover": 34.355,
+            "yellow": 2.458,
+            "brown": 0.468
+          }
+        },
+        "production": {
+          "yellow": 2.458,
+          "brown": 0.468,
+          "cover": 34.355
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.25,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.25,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.24.jpg",
+        "day": "2026-10-24",
+        "metrics": {
+          "HSV": {
+            "cover": 15.776,
+            "yellow": 17.864,
+            "brown": 18.187
+          },
+          "GrabCut": {
+            "cover": 35.301,
+            "yellow": 2.355,
+            "brown": 0.33
+          }
+        },
+        "production": {
+          "yellow": 2.355,
+          "brown": 0.33,
+          "cover": 35.301
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.53,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.53,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.25.jpg",
+        "day": "2026-10-25",
+        "metrics": {
+          "HSV": {
+            "cover": 17.001,
+            "yellow": 21.815,
+            "brown": 18.371
+          },
+          "GrabCut": {
+            "cover": 36.449,
+            "yellow": 2.352,
+            "brown": 0.335
+          }
+        },
+        "production": {
+          "yellow": 2.352,
+          "brown": 0.335,
+          "cover": 36.449
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.52,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.52,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.26.jpg",
+        "day": "2026-10-26",
+        "metrics": {
+          "HSV": {
+            "cover": 12.876,
+            "yellow": 51.925,
+            "brown": 44.27
+          },
+          "GrabCut": {
+            "cover": 43.803,
+            "yellow": 4.773,
+            "brown": 0.124
+          }
+        },
+        "production": {
+          "yellow": 4.773,
+          "brown": 0.124,
+          "cover": 43.803
+        },
+        "quality": "",
+        "suspect": true,
+        "primary": {
+          "status": "归属待核对"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 95.76,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.27.jpg",
+        "day": "2026-10-27",
+        "metrics": {
+          "HSV": {
+            "cover": 12.349,
+            "yellow": 17.951,
+            "brown": 2.583
+          },
+          "GrabCut": {
+            "cover": 35.97,
+            "yellow": 4.06,
+            "brown": 0.417
+          }
+        },
+        "production": {
+          "yellow": 4.06,
+          "brown": 0.417,
+          "cover": 35.97
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 96.6,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 96.6,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.28.jpg",
+        "day": "2026-10-28",
+        "metrics": {
+          "HSV": {
+            "cover": 12.186,
+            "yellow": 16.631,
+            "brown": 3.291
+          },
+          "GrabCut": {
+            "cover": 50.52,
+            "yellow": 2.817,
+            "brown": 0.286
+          }
+        },
+        "production": {
+          "yellow": 2.817,
+          "brown": 0.286,
+          "cover": 50.52
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.34,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.34,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.29.jpg",
+        "day": "2026-10-29",
+        "metrics": {
+          "HSV": {
+            "cover": 31.665,
+            "yellow": 66.116,
+            "brown": 6.825
+          },
+          "GrabCut": {
+            "cover": 35.771,
+            "yellow": 38.011,
+            "brown": 3.232
+          }
+        },
+        "production": {
+          "yellow": 38.011,
+          "brown": 3.232,
+          "cover": 35.771
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 53.72,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 53.72,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.30.jpg",
+        "day": "2026-10-30",
+        "metrics": {
+          "HSV": {
+            "cover": 28.388,
+            "yellow": 60.954,
+            "brown": 9.309
+          },
+          "GrabCut": {
+            "cover": 40.335,
+            "yellow": 23.762,
+            "brown": 0.323
+          }
+        },
+        "production": {
+          "yellow": 23.762,
+          "brown": 0.323,
+          "cover": 40.335
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 59.54,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 59.54,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/10.31.jpg",
+        "day": "2026-10-31",
+        "metrics": {
+          "HSV": {
+            "cover": 29.935,
+            "yellow": 64.414,
+            "brown": 7.195
+          },
+          "GrabCut": {
+            "cover": 34.307,
+            "yellow": 36.179,
+            "brown": 2.731
+          }
+        },
+        "production": {
+          "yellow": 36.179,
+          "brown": 2.731,
+          "cover": 34.307
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 54.72,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 54.72,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/11.1.jpg",
+        "day": "2026-11-01",
+        "metrics": {
+          "HSV": {
+            "cover": 29.484,
+            "yellow": 64.859,
+            "brown": 6.959
+          },
+          "GrabCut": {
+            "cover": 37.491,
+            "yellow": 36.355,
+            "brown": 4.023
+          }
+        },
+        "production": {
+          "yellow": 36.355,
+          "brown": 4.023,
+          "cover": 37.491
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 52.14,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "持续下降"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 52.14,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "持续下降"
+        }
+      },
+      {
+        "file": "绿萝/11.2.jpg",
+        "day": "2026-11-02",
+        "metrics": {
+          "HSV": {
+            "cover": 29.473,
+            "yellow": 63.719,
+            "brown": 7.956
+          },
+          "GrabCut": {
+            "cover": 33.375,
+            "yellow": 35.876,
+            "brown": 3.02
+          }
+        },
+        "production": {
+          "yellow": 35.876,
+          "brown": 3.02,
+          "cover": 33.375
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 54.15,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 54.15,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/11.3.jpg",
+        "day": "2026-11-03",
+        "metrics": {
+          "HSV": {
+            "cover": 29.378,
+            "yellow": 51.463,
+            "brown": 5.658
+          },
+          "GrabCut": {
+            "cover": 39.453,
+            "yellow": 27.89,
+            "brown": 0.806
+          }
+        },
+        "production": {
+          "yellow": 27.89,
+          "brown": 0.806,
+          "cover": 39.453
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 58.57,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 58.57,
+          "absolute": "严重",
+          "temporal": "严重",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "绿萝/11.4.jpg",
+        "day": "2026-11-04",
+        "metrics": {
+          "HSV": {
+            "cover": 28.847,
+            "yellow": 54.774,
+            "brown": 9.241
+          },
+          "GrabCut": {
+            "cover": 40.01,
+            "yellow": 11.578,
+            "brown": 0.143
+          }
+        },
+        "production": {
+          "yellow": 11.578,
+          "brown": 0.143,
+          "cover": 40.01
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 82.11,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 82.11,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "绿萝/11.5.jpg",
+        "day": "2026-11-05",
+        "metrics": {
+          "HSV": {
+            "cover": 28.354,
+            "yellow": 55.887,
+            "brown": 7.162
+          },
+          "GrabCut": {
+            "cover": 41.779,
+            "yellow": 10.818,
+            "brown": 0.145
+          }
+        },
+        "production": {
+          "yellow": 10.818,
+          "brown": 0.145,
+          "cover": 41.779
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 83.63,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 83.63,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "绿萝/11.6.jpg",
+        "day": "2026-11-06",
+        "metrics": {
+          "HSV": {
+            "cover": 22.049,
+            "yellow": 48.149,
+            "brown": 13.421
+          },
+          "GrabCut": {
+            "cover": 45.992,
+            "yellow": 9.475,
+            "brown": 0.038
+          }
+        },
+        "production": {
+          "yellow": 9.475,
+          "brown": 0.038,
+          "cover": 45.992
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 86.42,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 86.42,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/11.7.jpg",
+        "day": "2026-11-07",
+        "metrics": {
+          "HSV": {
+            "cover": 21.473,
+            "yellow": 43.261,
+            "brown": 18.056
+          },
+          "GrabCut": {
+            "cover": 53.733,
+            "yellow": 6.246,
+            "brown": 0.015
+          }
+        },
+        "production": {
+          "yellow": 6.246,
+          "brown": 0.015,
+          "cover": 53.733
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 92.87,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 92.87,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "绿萝/11.8.jpg",
+        "day": "2026-11-08",
+        "metrics": {
+          "HSV": {
+            "cover": 20.954,
+            "yellow": 24.157,
+            "brown": 1.203
+          },
+          "GrabCut": {
+            "cover": 28.099,
+            "yellow": 1.151,
+            "brown": 0.019
+          }
+        },
+        "production": {
+          "yellow": 1.151,
+          "brown": 0.019,
+          "cover": 28.099
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 99.06,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 99.06,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期回升"
+        }
+      },
+      {
+        "file": "绿萝/11.9.jpg",
+        "day": "2026-11-09",
+        "metrics": {
+          "HSV": {
+            "cover": 21.091,
+            "yellow": 24.963,
+            "brown": 1.157
+          },
+          "GrabCut": {
+            "cover": 26.933,
+            "yellow": 1.197,
+            "brown": 0.018
+          }
+        },
+        "production": {
+          "yellow": 1.197,
+          "brown": 0.018,
+          "cover": 26.933
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 98.12,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 98.12,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      },
+      {
+        "file": "绿萝/11.10.jpg",
+        "day": "2026-11-10",
+        "metrics": {
+          "HSV": {
+            "cover": 21.086,
+            "yellow": 25.098,
+            "brown": 1.134
+          },
+          "GrabCut": {
+            "cover": 27.026,
+            "yellow": 1.244,
+            "brown": 0.02
+          }
+        },
+        "production": {
+          "yellow": 1.244,
+          "brown": 0.02,
+          "cover": 27.026
+        },
+        "quality": "",
+        "suspect": false,
+        "primary": {
+          "status": "评分",
+          "score": 98.2,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        },
+        "sensitivity": {
+          "status": "评分",
+          "score": 98.2,
+          "absolute": "正常",
+          "temporal": "正常",
+          "trend": "近期波动平稳"
+        }
+      }
+    ]
+  }
+}

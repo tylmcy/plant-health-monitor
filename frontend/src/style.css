@@ -1,0 +1,454 @@
+:root {
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #213d31;
+  background: #f4f4ed;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #193e31;
+  color: #f8f7e9;
+  padding: 16px max(5vw, 20px);
+  gap: 16px;
+}
+a {
+  color: inherit;
+}
+.brand {
+  text-decoration: none;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.brand small {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+nav,
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #c8d1c5;
+  border-radius: 6px;
+  padding: 9px 15px;
+  background: #fffef7;
+  color: #274638;
+}
+button:hover {
+  background: #e5edda;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+nav button {
+  background: transparent;
+  border: 0;
+  color: #dae4d4;
+}
+nav .active,
+nav button:hover {
+  background: #345847;
+  color: white;
+}
+sup {
+  color: #e4c981;
+}
+.primary {
+  background: #28583f;
+  color: #fff;
+  border-color: #28583f;
+}
+.primary:hover {
+  background: #193e31;
+}
+main {
+  max-width: 1120px;
+  margin: auto;
+  padding: 42px 24px 80px;
+}
+h1,
+h2,
+.brand {
+  font-family: Georgia, "Songti SC", serif;
+}
+h1 {
+  font-size: clamp(36px, 5vw, 64px);
+  letter-spacing: -0.025em;
+  margin: 10px 0 22px;
+}
+h2 {
+  margin: 6px 0 14px;
+}
+small,
+figcaption,
+p {
+  color: #52675a;
+}
+header small {
+  color: inherit;
+}
+.heading,
+.record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid #bdc9bc;
+  margin: 12px 0 26px;
+  padding: 20px 0;
+}
+.summary div {
+  display: grid;
+  gap: 5px;
+  padding-left: 16px;
+  border-left: 2px solid #9caf92;
+}
+.summary strong {
+  font:
+    500 clamp(22px, 3vw, 36px) Georgia,
+    "Songti SC",
+    serif;
+}
+.summary small {
+  font-size: 0.85rem;
+}
+.cards,
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 16px;
+}
+.card {
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  max-width: 350px;
+}
+.card img,
+.photos img {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  background: #e4e9df;
+}
+.card img {
+  object-fit: cover;
+}
+.card div {
+  padding: 16px;
+}
+.tag {
+  float: right;
+  background: #e4e9d8;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+article,
+.dialog {
+  background: #fffef8;
+  border: 1px solid #d5dcca;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 18px 0;
+}
+.empty {
+  padding: 45px 20px;
+  border: 1px dashed #adbca9;
+  text-align: center;
+}
+.chart {
+  width: 100%;
+  height: 255px;
+}
+.record {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #dde1d7;
+  background: transparent;
+  text-align: left;
+}
+.event {
+  padding: 12px 0;
+}
+form,
+label {
+  display: grid;
+  gap: 10px;
+}
+form {
+  gap: 16px;
+}
+input {
+  width: 100%;
+  border: 1px solid #bac8b9;
+  border-radius: 5px;
+  background: white;
+  padding: 10px;
+}
+figure {
+  margin: 0;
+}
+figcaption {
+  font-size: 13px;
+  padding: 6px 0;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #12291fc9;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  padding: 12px;
+}
+.dialog {
+  width: min(100%, 540px);
+  max-height: 92vh;
+  overflow: auto;
+  margin: 0;
+}
+.reference {
+  max-height: 150px;
+  max-width: 100%;
+}
+.picker {
+  display: inline-block;
+  position: relative;
+  line-height: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.picker img {
+  max-height: 260px;
+  max-width: 100%;
+}
+.picker i {
+  position: absolute;
+  border: 2px dashed white;
+  box-shadow: 0 0 0 1px #24573f;
+  pointer-events: none;
+}
+aside {
+  background: #ffebcc;
+  color: #663b16;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+th,
+td {
+  padding: 10px 4px;
+  border-bottom: 1px solid #d9e0d4;
+  text-align: left;
+}
+details label {
+  margin-top: 10px;
+}
+@media (max-width: 650px) {
+  header {
+    flex-wrap: wrap;
+  }
+  nav button {
+    padding: 6px 9px;
+  }
+  main {
+    padding: 24px 14px;
+  }
+  .summary div {
+    padding-left: 8px;
+  }
+  .summary span {
+    font-size: 12px;
+  }
+  article,
+  .dialog {
+    padding: 16px;
+  }
+  .photos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .photos img {
+    height: 120px;
+  }
+}
+
+.invalid-password { color: #983724; }
+
+.care {
+  margin-bottom: 28px;
+  padding: 18px clamp(14px, 3vw, 28px);
+  border: 1px solid #cbd7c8;
+  border-radius: 12px;
+  background: #fcfdf7;
+}
+.care ul { margin: 0; padding: 0; list-style: none; }
+.care li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #dce4d8;
+}
+.care li div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; min-width: 0; overflow-wrap: anywhere; }
+.care li button { flex-shrink: 0; }
+
+/* 工作台、账号页和报告共用的界面层。宽屏导航占独立列，手机为底栏。 */
+:root {
+  font-family: "DM Sans","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#f6f7f2; color:#1f332b;
+  --ink:#183c30; --line:#dce2d8; --paper:#fff; --muted:#586a60;
+}
+body { min-width:300px; }
+h1,h2,.brand { font-family:inherit; }
+h1 { font-size:clamp(30px,3vw,42px); line-height:1.18; letter-spacing:-.045em; }
+h2 { font-size:22px; line-height:1.35; letter-spacing:-.025em; }
+button,input,select,textarea {font:inherit}
+button { border-color:#cbd5ca; background:white; border-radius:10px; min-height:40px; transition:background .15s,border-color .15s,box-shadow .15s; }
+button:hover {background:#eef4e9; border-color:#9db090}
+button:disabled {cursor:default}
+:focus-visible {outline:3px solid #6e913a;outline-offset:3px}
+.primary {background:#23543c;color:white;border-color:transparent}
+input,select,textarea {border:1px solid #b9c7bb;border-radius:8px;padding:9px 11px;color:#243f32;background:white;min-width:0;max-width:100%}
+.app-shell.signed {display:grid;grid-template-columns:205px minmax(0,1fr);min-height:100vh;}
+.app-header {background:#fff;color:var(--ink);padding:20px clamp(20px,4vw,68px);border-bottom:1px solid var(--line)}
+.signed>.app-header {height:100vh;position:sticky;top:0;border:0;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:34px 17px;gap:44px}
+.brand {display:flex;align-items:center;gap:12px;letter-spacing:.02em;font-size:27px;line-height:1.1;width:fit-content}
+.brand i {background:#234e3a;color:#e7f3ca;border-radius:13px;width:42px;height:42px;display:grid;place-items:center}
+.brand small {font-weight:500;line-height:1.6;display:block;font-size:11px;color:#5e7166;letter-spacing:.1em;margin-top:5px}
+.garden-icon {display:inline-block;width:20px;height:20px;flex:none}
+.brand .garden-icon {width:26px;height:26px}
+.app-nav {display:grid;gap:7px}
+.app-nav button {display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;font-weight:600;color:#53665b;min-height:46px}
+.app-nav button:hover,.app-nav button[aria-current="page"] {background:#e7efdf;color:#234a35}
+.app-nav sup {color:#ae501c}
+.account-stamp {margin-top:auto;border-top:1px solid var(--line);padding-top:20px;display:flex;align-items:center;gap:10px;color:#4e6055;font-size:13px;overflow-wrap:anywhere}
+.account-stamp span {flex:none;background:#e2e9d2;color:#344f32;border-radius:50%;width:33px;height:33px;display:grid;place-items:center}
+main {width:100%;min-width:0;max-width:1370px;padding:32px clamp(20px,3.5vw,54px) 72px}
+.garden-hero,.auth-art {background-color:#123a29;background-image:linear-gradient(90deg,#103725 12%,rgba(16,55,37,.88) 32%,transparent 70%),url("./assets/pothos.webp");background-repeat:no-repeat;background-position:center,right 45%;background-size:cover,69% auto;color:#fff}
+.garden-hero {padding:clamp(23px,3vw,42px);border-radius:20px;overflow:hidden}
+.garden-hero h1 {font-family:"Songti SC",serif;font-size:clamp(38px,4vw,58px);margin:10px 0;color:#fcfff5}
+.garden-hero small,.garden-hero p {color:#e2eedc}
+.garden-hero small {font-size:13px;letter-spacing:.07em}
+.garden-hero p {margin:0 0 18px}
+.garden-hero .primary {background:#def0af;color:#244032;border:0;font-weight:650;padding:10px 18px}
+.garden-hero .primary:hover {background:#f2ffcf}
+.summary {border:0;margin:18px 0 28px;padding:0;gap:14px}
+.summary>div {position:relative;border:1px solid var(--line);border-radius:15px;background:white;padding:17px 19px;gap:8px}
+.summary span {font-weight:550;font-size:14px;color:var(--muted)}
+.summary strong {font:650 clamp(25px,3vw,36px)/1.05 "DM Sans","PingFang SC",sans-serif;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.summary small {font-size:12px;font-weight:450}
+.summary .garden-icon {position:absolute;right:14px;bottom:15px;background:#e8f1e3;color:#346647;border-radius:10px;padding:8px;width:36px;height:36px}
+.summary>div:nth-child(2) .garden-icon {background:#fbefd9;color:#885b25}
+.summary>div:nth-child(3) .garden-icon {background:#e2efed;color:#396864}
+.workspace-grid {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(245px,1fr);gap:22px;align-items:start}
+.collection {grid-column:1;grid-row:1;min-width:0}
+.collection:only-child {grid-column:1/-1}
+.collection>h2 {display:flex;align-items:center;gap:9px}
+.collection>h2 small {font:600 13px/1 sans-serif;border-radius:20px;background:#e6ecdF;padding:5px 9px}
+.cards {grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:14px}
+.card {width:100%;max-width:none;min-width:0;border:1px solid var(--line);border-radius:15px;background:white}
+.card:hover {background:white;box-shadow:0 5px 20px #1c382512}
+.card img {height:155px;display:block}
+.card div {padding:15px}
+.card h2 {font-size:19px;margin:0 0 6px;overflow-wrap:anywhere}
+.card p {font-size:13px;margin:0}
+.card footer {display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.card footer b {color:var(--ink);font-size:20px}
+.tag {border-radius:20px;background:#eff2ed;color:#536358;margin:0 0 5px 5px}
+.tag[data-level="正常"] {background:#e3f0df;color:#345c38}
+.tag[data-level="关注"] {background:#fff0ce;color:#825710}
+.tag[data-level="严重"] {background:#fbe1d8;color:#973e2f}
+.care {grid-column:2;grid-row:1;padding:18px 18px 10px;background:white;border:1px solid var(--line);border-radius:16px;margin:0}
+.care h2 {font-size:19px;display:flex;align-items:center;gap:8px}
+.care li {align-items:flex-start;flex-wrap:wrap;gap:8px}
+.care li div {display:grid;gap:3px}
+.care li span,.care button {font-size:13px}
+.care button {min-height:32px;padding:5px 10px;margin-left:auto}
+article,.dialog {background:white;border-color:var(--line);border-radius:16px}
+.empty {border-radius:15px;background:#fafbf7;line-height:1.7}
+.detail-jumps {display:flex;flex-wrap:wrap;gap:16px;margin:22px 0 0;border-bottom:1px solid var(--line)}
+.detail-jumps a {font-size:14px;text-decoration:none;font-weight:600;padding:9px 1px;color:#375b45}
+.detail-jumps a:hover {text-decoration:underline}
+:where(article,section)[id] {scroll-margin-top:16px}
+.app-shell:not(.signed) main {max-width:1100px}
+.auth-layout {display:grid;grid-template-columns:1.04fr 1fr;background:white;border:1px solid var(--line);border-radius:22px;overflow:hidden;margin:clamp(12px,4vh,48px) auto;box-shadow:0 20px 55px #2943310c}
+.auth-art {display:flex;align-items:flex-end;min-height:490px;padding:36px;background-size:cover,auto 100%;background-position:center,right center;background-image:linear-gradient(0deg,rgba(9,39,26,.97),transparent 75%),url("./assets/pothos.webp")}
+.auth-art h2 {font:600 clamp(38px,4vw,60px)/1.2 "Songti SC",serif;color:white;margin:0}
+.auth-art p {color:#e0ecd8}
+.auth-layout .auth-card {align-self:center;width:100%;margin:0;border:none;border-radius:0;background:white;box-shadow:none;padding:clamp(24px,4vw,58px)}
+.auth-layout .auth-card h1 {text-align:left;margin:0 0 24px;font-size:30px}
+@media(max-width:1000px) {
+  .app-shell.signed {grid-template-columns:158px minmax(0,1fr)}
+  .signed>.app-header {padding:25px 12px}
+  .workspace-grid {grid-template-columns:minmax(0,1.45fr) minmax(210px,1fr);gap:14px}
+}
+@media(max-width:760px) {
+  .app-shell.signed {display:block}
+  .app-header,.signed>.app-header {position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .brand {font-size:22px;gap:9px}.brand i {width:37px;height:37px}.brand small {margin-top:2px}
+  .account-stamp {margin:0;padding:0;border:0;max-width:48%;gap:6px}.account-stamp b {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app-nav {position:fixed;bottom:0;left:0;right:0;z-index:3;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-evenly;gap:0;padding:5px 5px max(5px,env(safe-area-inset-bottom))}
+  .app-nav button {position:relative;display:grid;justify-items:center;gap:3px;font-size:11px;padding:5px 15px;min-height:44px}
+  .app-nav sup {position:absolute;right:8px;top:2px}
+  .veil {z-index:5}
+  main {padding:18px 14px 90px}
+  .garden-hero {border-radius:16px;padding:22px;background-size:cover,auto 100%}
+  .garden-hero p {font-size:13px}
+  .summary {gap:7px;margin:12px 0 20px}
+  .summary>div {padding:12px 9px;gap:6px}
+  .summary span {font-size:12px}.summary .garden-icon {display:none}
+  .workspace-grid {display:flex;flex-direction:column;gap:18px}.collection,.care {width:100%}
+  .cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card img {height:126px}.card div {padding:11px}.card h2 {font-size:16px}
+  .tag {float:none;display:table;margin:0 0 7px;padding:2px 7px;font-size:11px}
+  .auth-layout {display:block;margin:0 auto;max-width:490px}
+  .auth-art {min-height:110px;padding:16px 24px;background-size:cover,75% auto;background-image:linear-gradient(90deg,#123a29 25%,transparent),url("./assets/pothos.webp")}
+  .auth-art h2 {font-size:25px}.auth-art p {display:none}
+  .auth-layout .auth-card {padding:24px}.auth-layout .auth-card h1 {font-size:24px;margin-bottom:18px}
+  .row>label {min-width:0}
+}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {transition:none!important;scroll-behavior:auto!important}}
+
+/* 头像在桌面侧栏与手机页首均作为账号设置按钮。 */
+.account-stamp {
+  width: 100%;
+  text-align: left;
+  border-radius: 12px;
+  padding: 8px;
+}
+.account-stamp[aria-current="page"] { background: #e7efdf; }
+@media (max-width: 760px) {
+  .account-stamp { width: auto; padding: 5px 8px; }
+}
+
+.avatar-editor { display: flex; flex-wrap: wrap; align-items: start; gap: 16px; }
+.avatar-editor form { min-width: 0; }
+.avatar-preview { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: #e2e9d2; font-size: 25px; }
+.account-stamp img, .avatar-preview img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
