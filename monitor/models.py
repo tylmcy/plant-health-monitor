@@ -122,3 +122,85 @@ class AccountAvatar(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     image = models.BinaryField()
     updated = models.DateTimeField(auto_now=True)
+
+
+class RecoveryCode(models.Model):
+    """管理员二次验证的一次性恢复码，只保存带密钥的哈希。"""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="recovery_codes"
+    )
+    code_hash = models.CharField(max_length=64, unique=True)
+    used = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField(null=True)
+
+
+class AuditEventQuerySet(models.QuerySet):
+    """审计事件只允许追加；修改和删除只能走带保留期的运维清理命令。"""
+
+    def update(self, **kwargs):
+        raise TypeError("审计记录只追加，不能修改。")
+
+    def delete(self):
+        raise TypeError("审计记录只追加，不能通过 ORM 删除。")
+
+
+class AuditEventManager(models.Manager.from_queryset(AuditEventQuerySet)):
+    pass
+
+
+class AuditEvent(models.Model):
+    """敏感操作的最小审计记录，账号或对象删除后仍保留可识别快照。"""
+
+    class Action(models.TextChoices):
+        LOGIN_SUCCESS = "login_success", "登录成功"
+        LOGIN_FAILURE = "login_failure", "登录失败"
+        LOGOUT = "logout", "退出登录"
+        TOTP_BIND = "totp_bind", "绑定二次验证"
+        TOTP_LOGIN = "totp_login", "二次验证登录"
+        TOTP_RECOVERY = "totp_recovery", "使用恢复码"
+        TOTP_FAILURE = "totp_failure", "二次验证失败"
+        ROLE_CHANGE = "role_change", "角色与权限变更"
+        IMAGE_REMOVAL = "image_removal", "影像撤除"
+        DATA_EXPORT = "data_export", "数据导出"
+        ACCOUNT_DELETE = "account_delete", "账号删除"
+
+    class Result(models.TextChoices):
+        SUCCESS = "success", "成功"
+        FAILURE = "failure", "失败"
+
+    created_at = models.DateTimeField("时间", auto_now_add=True, db_index=True)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_events",
+    )
+    actor_label = models.CharField("操作者", max_length=150, blank=True)
+    action = models.CharField("动作", max_length=32, choices=Action.choices, db_index=True)
+    target_type = models.CharField("对象类型", max_length=40, blank=True)
+    target_id = models.CharField("对象标识", max_length=128, blank=True)
+    target_label = models.CharField("对象", max_length=200, blank=True)
+    source_ip = models.CharField("来源地址", max_length=64, blank=True)
+    result = models.CharField(
+        "结果", max_length=16, choices=Result.choices, default=Result.SUCCESS
+    )
+    detail = models.JSONField("详情", default=dict, blank=True)
+
+    objects = AuditEventManager()
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("审计记录只追加，不能修改。")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("审计记录只追加，不能删除。")
+
+    def __str__(self):
+        return f"{self.get_action_display()} · {self.actor_label or '匿名'}"

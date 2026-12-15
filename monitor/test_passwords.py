@@ -1,9 +1,12 @@
+from django.test import override_settings
+
 """注册和改密的 API 边界，包含直接提交及已有密码兼容性。"""
 
 from django.contrib.auth.models import User
 from django.test import TestCase
 
 
+@override_settings(RATE_LIMIT_ENABLED=False)
 class PasswordBoundaryTests(TestCase):
     def test_registration_length_boundaries(self):
         for length in (7, 8, 12, 13):

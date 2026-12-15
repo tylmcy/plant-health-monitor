@@ -11,3 +11,9 @@ staticfiles/
 
 releases/
 docs/validation/基线分割对照.jpg
+
+.rate-limit.sqlite3*
+
+.local-ssh/
+
+.tmp/

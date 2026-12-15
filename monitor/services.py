@@ -5,7 +5,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import Alert, Notice, Observation, Photo
-from .vision import evaluate, preview_score
+from .vision import evaluate
 
 
 def score_level(score):
@@ -140,9 +140,6 @@ def plant_data(p):
         "base": base.pk if base else None,
         "last_taken": last.taken if last else base.taken if base else None,
         "score": last.score if last else None,
-        "analysis_score": preview_score(base.metrics, last.metrics)["score"]
-        if last
-        else None,
         "level": last.level if last else "待评估",
         "trend": last.trend if last else "观测不足",
     }

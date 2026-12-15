@@ -30,6 +30,8 @@ const emptyForm = () => new FormData();
 const user = ref<any>(null),
   plants = ref<any[]>([]),
   inbox = ref<any>({ messages: [], recent: 0 });
+const totp = ref<any>(null);
+const recoveryCodes = ref<string[]>([]);
 const detail = ref<any>(null),
   selected = ref<number>(),
   report = computed(() =>
@@ -116,6 +118,9 @@ async function api(path: string, form?: FormData, method?: string) {
         document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] || "",
       ),
     },
+  }).catch(() => {
+    // 浏览器的网络异常可能只有 “Load failed”，给出可操作的连接说明。
+    throw Error("无法连接本地服务，请确认程序已启动，然后重试。");
   });
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) throw Error(data.error || "请求失败，请检查权限并刷新重试。");
@@ -193,11 +198,44 @@ function enterWorkspace() {
 // 登录和注册共用会话刷新，错误交给当前表单显示。
 async function authenticate(mode: "login" | "register", data: FormData) {
   await work(async () => {
-    await api("account/" + mode, data);
+    const result = await api("account/" + mode, data);
+    if (result.totp) {
+      totp.value = result.totp;
+      recoveryCodes.value = [];
+      return;
+    }
+    totp.value = null;
     await load();
     if (!user.value) throw Error("会话未能保存，请允许本站使用 Cookie 后重试。");
     enterWorkspace();
   });
+}
+async function verifyTotp(data: FormData) {
+  await work(async () => {
+    const result = await api("account/totp", data);
+    totp.value = null;
+    if (result.recovery_codes?.length) {
+      recoveryCodes.value = result.recovery_codes;
+      return;
+    }
+    recoveryCodes.value = [];
+    await load();
+    if (!user.value) throw Error("会话未能保存，请允许本站使用 Cookie 后重试。");
+    enterWorkspace();
+  });
+}
+async function finishRecovery() {
+  await work(async () => {
+    recoveryCodes.value = [];
+    await load();
+    if (!user.value) throw Error("会话未能保存，请允许本站使用 Cookie 后重试。");
+    enterWorkspace();
+  });
+}
+function cancelTotp() {
+  totp.value = null;
+  recoveryCodes.value = [];
+  error.value = "";
 }
 // 头像更新独立提交，避免清空用户正在填写的账号资料。
 function changeAvatar(event?: Event) {
@@ -208,6 +246,40 @@ function changeAvatar(event?: Event) {
     user.value = (await api("session")).user;
     form?.reset();
     panel.value = data ? "头像已保存" : "头像已移除";
+  });
+}
+async function exportAccount() {
+  await work(async () => {
+    const resp = await fetch("/api/account/export", {
+      credentials: "same-origin",
+    }).catch(() => {
+      throw Error("无法连接本地服务，请确认程序已启动，然后重试。");
+    });
+    if (!resp.ok) {
+      const data = await resp.json().catch(() => ({}));
+      throw Error(data.error || "导出失败，请稍后重试。");
+    }
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "plant-export.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    panel.value = "已导出账号数据。";
+  });
+}
+function deleteAccount(e: Event) {
+  const form = e.target as HTMLFormElement;
+  const data = new FormData(form);
+  work(async () => {
+    await api("account/delete", data);
+    await load();
+    detail.value = null;
+    form.reset();
+    nav("档案");
   });
 }
 async function submit(e: Event, op: string) {
@@ -298,8 +370,9 @@ onMounted(async () => {
   <main>
     <aside v-if="error && user" role="alert">{{ error }}</aside>
     <p v-if="!ready">正在读取档案…</p>
-    <AuthPanel v-else-if="!user" :busy="busy" :error="error"
-      @authenticate="authenticate" @clear-error="error = ''" />
+    <AuthPanel v-else-if="!user" :busy="busy" :error="error" :totp="totp" :recovery-codes="recoveryCodes"
+      @authenticate="authenticate" @verify="verifyTotp" @continue="finishRecovery" @cancel="cancelTotp"
+      @clear-error="error = ''" />
     <template v-else>
       <AdminOverview v-if="user.staff && page === '管理工作台'" :statistics="user.can_view_statistics"
         :sections="adminSections" :api="api" @navigate="nav"/>
@@ -351,7 +424,7 @@ onMounted(async () => {
               <span class="tag" :data-level="plant.level">{{ plant.level }}</span>
               <h2>{{ plant.name }}</h2>
               <p>{{ plant.variety || "品种未填写" }}</p>
-              <footer><span>评分与分析 ↗</span><b>{{ plant.analysis_score ?? "—" }} <small>分</small></b></footer>
+              <footer><span>最新评分 ↗</span><b>{{ plant.score ?? "—" }} <small>分</small></b></footer>
             </div>
           </button>
         </div>
@@ -371,7 +444,7 @@ onMounted(async () => {
         </div>
         <div class="summary">
           <div>
-            <span>最新平滑评分</span><strong>{{ p.analysis_score ?? "—" }}</strong>
+            <span>最新评分</span><strong>{{ p.score ?? "—" }}</strong>
           </div>
           <div>
             <span>当前预警等级</span><strong>{{ p.level }}</strong
@@ -390,9 +463,9 @@ onMounted(async () => {
             </div>
             <button v-if="latestScored" @click="pick(latestScored.id)">查看原图与报告</button>
           </div>
-          <template v-if="detail.score_preview">
-            <ScoreBreakdown :shot="detail.score_preview" :baseline="currentBase" :rules="detail.scoring_rules" preview />
-            <p><small>预警仍依据原规则，本次预警依据分为 {{ latestScored.score }} 分。</small></p>
+          <template v-if="latestScored">
+            <ScoreBreakdown :shot="latestScored" :baseline="currentBase" :rules="detail.scoring_rules" />
+            <p><small>当前评分与预警依据一致；平滑趋势仅在曲线中标为参考。</small></p>
           </template>
           <p v-if="!latestScored">当前基线下暂无有效评分。上传通过质检的观测照片后，即可查看各项得分。</p>
         </article>
@@ -420,7 +493,7 @@ onMounted(async () => {
                 ? "健康基线"
                 : report.reason
                   ? "待重拍"
-                  : (report.analysis?.score ?? report.score) + " 分 · 预警等级" + report.level
+                  : report.score + " 分 · 预警等级" + report.level
             }}
           </h2>
           <p>{{ date(report.taken) }} · {{ report.version }}</p>
@@ -431,8 +504,8 @@ onMounted(async () => {
           </p>
           <p v-if="report.score !== null">
             <span v-if="previous"
-              >{{ date(previous.taken) }} 为 {{ previous.analysis?.score ?? previous.score }} 分，本次
-              {{ report.analysis?.score ?? report.score }} 分。</span
+              >{{ date(previous.taken) }} 为 {{ previous.score }} 分，本次
+              {{ report.score }} 分。</span
             >
             {{ report.trend }} · 当前等级为{{ report.level }}
           </p>
@@ -454,8 +527,8 @@ onMounted(async () => {
               <figcaption>标记图 · 黄为黄化，紫为褐变</figcaption>
             </figure>
           </div>
-          <ScoreBreakdown v-if="report.analysis" :shot="report.analysis" :baseline="baseline" :rules="detail.scoring_rules" preview />
-          <p v-if="report.analysis"><small>预警依据分 {{ report.score }} 分 · {{ report.version }}</small></p>
+          <ScoreBreakdown v-if="report.score !== null" :shot="report" :baseline="baseline" :rules="detail.scoring_rules" />
+          <p v-if="report.score !== null"><small>评分与预警依据一致 · {{ report.version }}</small></p>
           <table v-if="report.base">
             <thead>
               <tr>
@@ -479,7 +552,7 @@ onMounted(async () => {
             @click="pick(s.id)"
           >
             <span>{{ date(s.taken) }}</span><b>{{
-              s.base ? "基线" : s.reason ? "待重拍" : (s.analysis?.score ?? s.score) + " 分"
+              s.base ? "基线" : s.reason ? "待重拍" : s.score + " 分"
             }}</b>
           </button>
         </article>
@@ -584,6 +657,32 @@ onMounted(async () => {
                 maxlength="6" /></label
             ><button :disabled="busy">应用邮件设置</button>
           </form>
+          <h3>数据导出与账号删除</h3>
+          <p>导出会下载你的档案、观测、评分报告、处置记录和影像清单；影像文件本身仍通过原页面查看。</p>
+          <button type="button" :disabled="busy" @click="exportAccount">
+            导出账号数据
+          </button>
+          <details>
+            <summary>删除账号</summary>
+            <p>删除后，绿植档案、影像、报告、处置和提醒将一并清除且不可恢复。</p>
+            <form @submit.prevent="deleteAccount">
+              <label
+                >当前密码<input
+                  type="password"
+                  name="password"
+                  autocomplete="current-password"
+                  required /></label
+              ><label
+                >输入“删除账号”确认<input
+                  name="confirm"
+                  autocomplete="off"
+                  placeholder="删除账号"
+                  required /></label
+              ><button type="submit" class="danger" :disabled="busy">
+                永久删除账号
+              </button>
+            </form>
+          </details>
           <p role="status">{{ panel }}</p>
         </article>
         <button

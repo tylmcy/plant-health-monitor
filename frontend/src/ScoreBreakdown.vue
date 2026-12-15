@@ -4,7 +4,6 @@ type Metric = "yellow" | "brown" | "cover";
 type Metrics = Record<Metric, number>;
 defineProps<{
   shot: { score: number; metrics: Metrics; deductions: Metrics };
-  preview?: boolean;
   baseline?: { metrics: Metrics };
   rules: Record<Metric, { cap: number; span: number; direction: number }>;
 }>();
@@ -25,7 +24,7 @@ const format = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
         <dd><strong>{{ format.format(rules[key].cap - shot.deductions[key]) }}</strong> / {{ rules[key].cap }} 分</dd>
         <dd v-if="baseline">基线 {{ baseline.metrics[key] }}% → 本次 {{ shot.metrics[key] }}%</dd>
         <dd v-else>本次 {{ shot.metrics[key] }}%</dd>
-        <dd>{{ preview ? change : (shot.deductions[key] ? '扣 ' + format.format(shot.deductions[key]) + ' 分' : '未扣分') + ' · ' + change }}</dd>
+        <dd>{{ (shot.deductions[key] ? '扣 ' + format.format(shot.deductions[key]) + ' 分' : '未扣分') + ' · ' + change }}</dd>
       </div>
     </dl>
   </div>

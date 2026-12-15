@@ -87,8 +87,24 @@ npm --prefix frontend run build
 openspec validate --all --strict
 ```
 
+持续集成在 `.github/workflows/ci.yml`：`auth-matrix` 必跑鉴权、越权、审计、账号数据与 TOTP 用例；`regression` 跑 Django 全量测试（Chromium 浏览器）、前端构建和 OpenSpec 校验。仓库把这两个 job 设为 Required checks 后，任一失败会阻止合并。
+
 现有测试覆盖重复上传、历史补传、基线变更、暗图、评分明细、趋势与事件恢复、提醒去重、邮箱验证、审核及跨账号隔离。手机宽度浏览器已验证注册、建档、上传、报告、曲线渲染及处置记录。
 
 项目已有实拍时序实验，预警召回率与误报率仍需独立标记数据验证。当前权重与颜色阈值为原型参数。尺度质检依据冠层占画面比例，无法区分所有取景变化与真实株形变化。
 
 [研究设计](docs/designs/2026-12-05-绿植健康监测系统初步设计.md) · [OpenSpec 任务状态](openspec/changes/build-plant-monitor/tasks.md)
+
+## 请求频率保护
+
+本地默认启用按 IP 的共享令牌桶，状态文件为被 Git 忽略的 .rate-limit.sqlite3。
+全局桶容量 120，每秒补充 2 个令牌；登录按「可信 IP + 账号」组合桶（5 次 / 30 秒）加账号慢速桶（10 次 / 小时），连续失败 5 次起进入 30 秒递增到 15 分钟的退避，成功登录后清零。
+注册、上传、邮件与资料修改有单独额度。耗尽后返回 429 和 Retry-After，页面显示中文重试提示。
+
+会话 Cookie 设置 HttpOnly、SameSite=Lax，生产配置强制 Secure；登录成功轮换 session key，注销立即失效，改密使其他会话失效。
+
+单机多个应用进程必须共享同一 GARDEN_RATE_DB 文件；生产多主机需接入共享 Redis 后端并重新验证。
+直连模式忽略转发头。反向代理部署时只把实际可信代理网段填入 GARDEN_TRUSTED_PROXIES，
+同时配置代理的来源头与源站防火墙。应用限流需配合云端防护和代理层请求体/连接限制。
+
+专用测试运行 .venv/bin/python manage.py test monitor.test_ratelimit。

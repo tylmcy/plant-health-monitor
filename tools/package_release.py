@@ -14,6 +14,7 @@ def files():
         "manage.py",
         "README.md",
         "requirements.txt",
+        "requirements-production.txt",
         "requirements-test.txt",
         "frontend/index.html",
         "frontend/dist/manifest.json",
@@ -24,6 +25,7 @@ def files():
     ]
     yield from (ROOT / name for name in fixed)
     for folder, allowed in (
+        ("deploy", {".py", ".service", ".timer", ".example", ".md"}),
         ("monitor", {".py", ".html", ".css"}),
         ("garden", {".py"}),
         ("tools", {".py"}),

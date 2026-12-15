@@ -1,17 +1,22 @@
 """通过浏览器普通入口验收 OpenSpec 账号场景，使用 Django 隔离测试数据库。"""
 
+import json
 import os
 import subprocess
 from copy import deepcopy
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from django.conf import settings
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import override_settings
+from django_otp.plugins.otp_totp.models import TOTPDevice
 from playwright.sync_api import expect, sync_playwright
 
+from .testhelpers import staff_session, totp_code
 
-@override_settings(DEBUG=True)
+
+@override_settings(DEBUG=True, RATE_LIMIT_ENABLED=False)
 class AccountBrowserTests(StaticLiveServerTestCase):
     @classmethod
     def setUpClass(cls):
@@ -83,6 +88,7 @@ class AccountBrowserTests(StaticLiveServerTestCase):
         from .tests import photograph
 
         operator = User.objects.create_superuser("reviewer", password="Review123")
+        device = TOTPDevice.objects.create(user=operator, name="默认验证器", confirmed=True)
         owner = User.objects.create_user("grower")
         self.client.force_login(owner)
         day = timezone.now() - timedelta(days=5)
@@ -94,13 +100,15 @@ class AccountBrowserTests(StaticLiveServerTestCase):
             f"/api/plants/{plant['id']}/observations",
             {"taken": (day + timedelta(days=1)).isoformat(), "image": photograph(5)},
         ).json()
-        self.client.force_login(operator)
+        staff_session(self.client, operator)
         self.assertEqual(self.client.get("/api/stats").json()["levels"], {"关注": 1})
         self.start_browser()
         self.page.goto(self.live_server_url + "/admin/monitor/observation/")
         self.name.fill("reviewer")
         self.password.fill("Review123")
         self.page.get_by_role("button", name="登录").click()
+        self.page.locator("#totp-code").fill(totp_code(device))
+        self.button("验证").click()
         expect(self.page).to_have_url(self.live_server_url + "/admin/monitor/observation/")
         self.page.goto(self.live_server_url)
         expect(self.page.get_by_role("heading", name="管理工作台")).to_be_visible()
@@ -158,12 +166,15 @@ class AccountBrowserTests(StaticLiveServerTestCase):
         """手机保留搜索和分页，桌面详情使用同一导航，保存后回到原目录。"""
         from django.contrib.auth.models import Group, User
 
-        User.objects.create_superuser("ops", password="Garden123")
+        ops = User.objects.create_superuser("ops", password="Garden123")
+        device = TOTPDevice.objects.create(user=ops, name="默认验证器", confirmed=True)
         Group.objects.bulk_create([Group(name=f"养护组{i:02d}") for i in range(16)])
         self.start_browser()
         self.name.fill("ops")
         self.password.fill("Garden123")
         self.button("登录").click()
+        self.page.locator("#totp-code").fill(totp_code(device))
+        self.button("验证").click()
         self.button("权限管理").click()
         self.page.get_by_role("link", name="账号资料").click()
         expect(self.page.get_by_role("heading", name="账号资料", exact=True)).to_be_visible()
@@ -218,11 +229,18 @@ class AccountBrowserTests(StaticLiveServerTestCase):
         """只具后台身份的账号从首页登录后看到工作台，刷新保留角色。"""
         from django.contrib.auth.models import User
 
-        User.objects.create_user("limited", password="Garden123", is_staff=True)
+        limited = User.objects.create_user("limited", password="Garden123", is_staff=True)
+        device = TOTPDevice.objects.create(user=limited, name="默认验证器", confirmed=False)
         self.start_browser()
         self.name.fill("limited")
         self.password.fill("Garden123")
         self.button("登录").click()
+        expect(self.page.get_by_role("heading", name="绑定管理员验证器")).to_be_visible()
+        self.page.locator("#totp-code").fill(totp_code(device))
+        self.button("验证并绑定").click()
+        expect(self.page.get_by_role("heading", name="保存一次性恢复码")).to_be_visible()
+        expect(self.page.locator(".recovery-codes li")).to_have_count(10)
+        self.button("我已保存，进入工作台").click()
         heading = self.page.get_by_role("heading", name="管理工作台")
         expect(heading).to_be_visible()
         self.page.reload()
@@ -267,6 +285,34 @@ class AccountBrowserTests(StaticLiveServerTestCase):
         self.password.fill("bamboo08")
         self.button("登录").click()
         expect(self.page.get_by_role("heading", name="绿植档案")).to_be_visible()
+
+    def test_export_and_delete_account(self):
+        """页面可下载本人数据，登录后经密码与确认文本删除账号。"""
+        self.start_browser()
+        self.button("注册账号").click()
+        self.name.fill("数据导出员")
+        self.password.fill("garden08")
+        self.button("注册并登录").click()
+        expect(self.page.get_by_role("heading", name="绿植档案")).to_be_visible()
+        self.button("个人中心").click()
+        self.button("账号设置").click()
+        with self.page.expect_download() as download_info:
+            self.button("导出账号数据").click()
+        download = download_info.value
+        payload = json.loads(Path(download.path()).read_text(encoding="utf-8"))
+        self.assertEqual(payload["account"]["login_name"], "数据导出员")
+        expect(self.page.get_by_role("status")).to_have_text("已导出账号数据。")
+
+        self.page.locator("details summary").filter(has_text="删除账号").click()
+        self.page.get_by_label("当前密码", exact=True).fill("garden08")
+        self.page.get_by_label("输入“删除账号”确认", exact=True).fill("删除账号")
+        self.button("永久删除账号").click()
+        expect(self.page.get_by_role("heading", name="账号登录")).to_be_visible()
+        self.assertEqual(self.page.request.get(self.live_server_url + "/api/account/export").status, 401)
+        self.name.fill("数据导出员")
+        self.password.fill("garden08")
+        self.button("登录").click()
+        expect(self.page.locator(".server-error")).to_be_visible()
 
     def test_same_name_registration(self):
         """浏览器可连续注册同名账号，展示专属登录账号并用于重新登录。"""
@@ -532,7 +578,8 @@ class AccountBrowserTests(StaticLiveServerTestCase):
         expect(latest).to_contain_text("黄化比例")
         expect(latest).to_contain_text("褐变比例")
         expect(latest).to_contain_text("冠层覆盖率")
-        expect(latest).to_contain_text("预警依据分为 20 分")
+        expect(latest).to_contain_text("20 / 100")
+        expect(latest).to_contain_text("当前评分与预警依据一致")
         expect(latest.locator(".scores dd strong").first).not_to_have_text("40")
         expect(latest.get_by_role("button", name="查看原图与报告")).to_be_visible()
         self.page.get_by_label("处置记录").fill("调整位置，继续拍照观察")
@@ -576,9 +623,10 @@ class AccountBrowserTests(StaticLiveServerTestCase):
         history.get_by_role("button", name="查看关联报告").click()
         expect(self.page.locator("#report h2")).to_contain_text("严重")
         expect(self.page.get_by_role("article", name="最新评分分析")).to_contain_text(
-            "95 / 100"
+            "100 / 100"
         )
-        expect(self.page.locator("#report")).to_contain_text("预警依据分 20 分")
+        expect(self.page.locator("#report")).to_contain_text("20 / 100")
+        expect(self.page.locator("#report")).to_contain_text("评分与预警依据一致")
         self.button("个人中心").click()
         mint = plant_picker.locator("option", has_text="薄荷").get_attribute("value")
         plant_picker.select_option(mint)

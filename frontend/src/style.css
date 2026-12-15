@@ -79,6 +79,15 @@ sup {
 .primary:hover {
   background: #193e31;
 }
+.danger {
+  background: #fff7f4;
+  color: #8f2d1e;
+  border-color: #d9a79e;
+}
+.danger:hover {
+  background: #fde9e4;
+  border-color: #c98c80;
+}
 main {
   max-width: 1120px;
   margin: auto;

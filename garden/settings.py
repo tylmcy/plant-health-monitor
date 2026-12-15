@@ -48,14 +48,18 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "monitor.ratelimit.RateLimitMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "monitor.totp.AdminOTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -126,6 +130,11 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [("app", BASE_DIR / "frontend/dist")]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# 会话 Cookie 属性在基础配置显式固定；Secure 由生产配置强制开启。
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = os.getenv("GARDEN_SECURE_COOKIES", "0") == "1"
+
 EMAIL_HOST = os.getenv("SMTP_HOST", "")
 EMAIL_PORT = int(os.getenv("SMTP_PORT", "587"))
 EMAIL_USE_TLS = os.getenv("SMTP_TLS", "1") == "1"
@@ -133,3 +142,28 @@ EMAIL_HOST_USER = os.getenv("SMTP_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("SMTP_FROM", EMAIL_HOST_USER)
 EMAIL_TIMEOUT = 8
+
+# 每项是桶容量及从空补满所需秒数；令牌随时间连续补充。
+RATE_LIMIT_ENABLED = os.getenv("GARDEN_RATE_LIMIT", "1") == "1"
+RATE_LIMIT_DB = os.getenv("GARDEN_RATE_DB", BASE_DIR / ".rate-limit.sqlite3")
+RATE_TRUSTED_PROXIES = [
+    item.strip()
+    for item in os.getenv("GARDEN_TRUSTED_PROXIES", "").split(",")
+    if item.strip()
+]
+RATE_LIMIT_POLICIES = {
+    "global": (120, 60),
+    # IP+账号组合桶；达到阈值后的退避由 login_failures 记录，30 秒起递增。
+    "login": (5, 30),
+    # 账号级慢速桶：换 IP 也不能无限制尝试同一账号。
+    "login_account": (10, 3600),
+    "register": (3, 3600),
+    "upload": (3, 60),
+    "mail": (3, 600),
+    "profile": (5, 300),
+    "totp": (10, 300),
+}
+
+# TOTP 验证码与恢复码
+OTP_TOTP_ISSUER = "植序"
+OTP_TOTP_THROTTLE_FACTOR = 0

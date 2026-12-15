@@ -6,12 +6,13 @@ from django.contrib.admin.models import DELETION, LogEntry
 from django.db import transaction
 from django.utils import timezone
 
+from .audit import record_audit
 from .models import Observation
 from .services import plant_data, rebuild
 
 
 @transaction.atomic
-def remove_reviewed_shots(operator, shots, reason):
+def remove_reviewed_shots(operator, shots, reason, request=None):
     """核实非基线观测，撤除原图并重算受影响的档案和事件。"""
     if not reason.strip() or len(reason) > 500:
         raise ValueError("请填写 1 至 500 字的撤除原因。")
@@ -39,4 +40,21 @@ def remove_reviewed_shots(operator, shots, reason):
             )
             LogEntry.objects.log_actions(
                 operator.pk, [shot], DELETION, change_message=message
+            )
+            record_audit(
+                "image_removal",
+                actor=operator,
+                target_type="observation",
+                target_id=str(shot.pk),
+                target_label=f"{p.name} · #{shot.pk} · {stamp}",
+                request=request,
+                detail={
+                    "plant_id": p.pk,
+                    "reason": reason,
+                    "level_before": level,
+                    "level_after": new_level,
+                    "alerts_before": count,
+                    "alerts_after": new_count,
+                    "is_base": shot.is_base,
+                },
             )

@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 
+from .audit import record_audit
 from .models import Observation, Plant
 
 CATALOGS = {"users": User, "groups": Group, "plants": Plant, "shots": Observation}
@@ -181,5 +182,12 @@ def member_access(request, pk):
             [member],
             CHANGE,
             change_message=f"账号授权调整：{state} → {after}",
+        )
+        record_audit(
+            "role_change",
+            actor=request.user,
+            target=member,
+            request=request,
+            detail={"before": state, "after": after},
         )
     return {"state": after}

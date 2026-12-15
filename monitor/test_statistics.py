@@ -1,3 +1,5 @@
+from django.test import override_settings
+
 """核对平台统计的自然日边界、跨账号权限和分页计数。"""
 
 from datetime import date, datetime, timedelta
@@ -7,15 +9,17 @@ from django.test import TestCase
 from django.utils import timezone
 
 from .models import Alert, Observation, Plant
+from .testhelpers import staff_session
 
 
+@override_settings(RATE_LIMIT_ENABLED=False)
 class StatisticsTests(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user("platform", is_staff=True)
         self.staff.user_permissions.add(
             *Permission.objects.filter(codename__in=["view_plant", "view_user"])
         )
-        self.client.force_login(self.staff)
+        staff_session(self.client, self.staff)
         self.day = date(2026, 10, 1)
 
     def test_midnight_and_event_permissions(self):

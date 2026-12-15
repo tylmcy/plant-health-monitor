@@ -1,5 +1,7 @@
+import hashlib
 import json
 import math
+import sqlite3
 from datetime import timedelta
 from functools import wraps
 
@@ -10,7 +12,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import Exists, OuterRef
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.crypto import get_random_string
@@ -18,6 +20,8 @@ from django.utils.dateparse import parse_date, parse_datetime
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
+from .access import owned_alert, owned_plant, owned_shot
+from .audit import attach_audit, record_audit, record_pending
 from .avatars import encode_avatar
 from .mail import configure
 from .models import (
@@ -26,13 +30,23 @@ from .models import (
     Alert,
     Notice,
     Observation,
+    Photo,
     Plant,
     RegistrationName,
 )
 from .operations import catalogs_for, directory, member_access
+from .ratelimit import (
+    client_ip,
+    login_attempt,
+    login_failure,
+    login_reset,
+    totp_attempt,
+    response as limit_response,
+)
 from .review import remove_reviewed_shots
 from .services import plant_data, score_level, store
 from .statistics import report
+from .totp import is_verified, start_challenge, verify_challenge
 from .vision import SCORING_RULES, inspect_photo, preview_score
 
 
@@ -45,10 +59,18 @@ def endpoint(methods, public=False):
         def wrapped(request, **kwargs):
             if not public and not request.user.is_authenticated:
                 return JsonResponse({"error": "请先登录。"}, status=401)
+            if request.path.startswith("/api/management/") and not (
+                request.user.is_authenticated
+                and request.user.is_active
+                and request.user.is_staff
+                and request.session.get("otp_verified")
+            ):
+                return JsonResponse({"error": "需要管理员身份和二次验证。"}, status=403)
             try:
                 value = fn(request, **kwargs)
                 return value if isinstance(value, HttpResponse) else JsonResponse(value)
             except (ValueError, ValidationError) as exc:
+                record_pending(request, exc)
                 msg = (
                     " ".join(exc.messages)
                     if isinstance(exc, ValidationError)
@@ -79,7 +101,7 @@ def can_view_statistics(user):
 def session(req):
     u = req.user
     # 返回账号初始化状态；未登录用户始终从登录页进入。
-    if not u.is_authenticated:
+    if not u.is_authenticated or (u.is_staff and not req.session.get("otp_verified")):
         return {"user": None, "needs_first_account": not User.objects.exists()}
     updated = (
         AccountAvatar.objects.filter(user=u).values_list("updated", flat=True).first()
@@ -98,6 +120,15 @@ def session(req):
             "can_view_statistics": can_view_statistics(u),
         }
     }
+
+
+@endpoint("POST", public=True)
+def totp(req):
+    """完成管理员 TOTP 绑定/验证，成功后建立已认证会话。"""
+    wait = totp_attempt(client_ip(req))
+    if wait:
+        return limit_response(429, f"验证尝试过于频繁，请在 {wait} 秒后重试。", wait)
+    return {"recovery_codes": verify_challenge(req, req.POST.get("code", ""))}
 
 
 @endpoint("GET POST DELETE")
@@ -124,11 +155,34 @@ def avatar(req):
 def account(req, op):
     """注册登录和密码修改复用 Django 的密码哈希与校验。"""
     if op == "logout":
+        if req.user.is_authenticated:
+            record_audit(
+                "logout", actor=req.user, target=req.user, request=req
+            )
         logout(req)
         return {}
     if op in ("login", "register"):
         name = field(req, "name", 150)
         pwd = req.POST.get("password", "")
+        ip = client_ip(req)
+        if op == "login":
+            try:
+                wait = login_attempt(ip, name)
+            except sqlite3.Error:
+                return limit_response(503, "安全保护服务暂不可用，请稍后重试。", 5)
+            if wait:
+                if op == "login":
+                    record_audit(
+                        "login_failure",
+                        target_type="account",
+                        target_label=name,
+                        result="failure",
+                        request=req,
+                        detail={"reason": "rate_limited"},
+                    )
+                return limit_response(
+                    429, f"访问过于频繁，请在 {wait} 秒后重试。", wait
+                )
         if op == "register":
             candidate = User(username=name)
             candidate.full_clean(exclude=["password"], validate_unique=False)
@@ -144,10 +198,49 @@ def account(req, op):
         else:
             u = authenticate(req, username=name, password=pwd)
         if not u:
-            if not User.objects.exists():
-                raise ValueError("当前还没有账号，请先注册。注册成功后会自动登录。")
-            raise ValueError("用户名或密码有误。")
+            if op == "login":
+                try:
+                    wait = login_failure(ip, name)
+                except sqlite3.Error:
+                    return limit_response(503, "安全保护服务暂不可用，请稍后重试。", 5)
+                if wait:
+                    record_audit(
+                        "login_failure",
+                        target_type="account",
+                        target_label=name,
+                        result="failure",
+                        request=req,
+                        detail={"reason": "invalid_credentials", "locked": True},
+                    )
+                    return limit_response(
+                        429, f"连续登录失败，请在 {wait} 秒后重试。", wait
+                    )
+            reason = "no_accounts" if not User.objects.exists() else "invalid_credentials"
+            msg = "当前还没有账号，请先注册。注册成功后会自动登录。" if reason == "no_accounts" else "用户名或密码有误。"
+            error = ValueError(msg)
+            if op == "login":
+                attach_audit(
+                    error,
+                    "login_failure",
+                    target_type="account",
+                    target_label=name,
+                    result="failure",
+                    detail={"reason": reason},
+                )
+            raise error
+        if op == "login":
+            try:
+                login_reset(ip, name)
+            except sqlite3.Error:
+                return limit_response(503, "安全保护服务暂不可用，请稍后重试。", 5)
+            if u.is_staff:
+                # 管理员密码通过后只签发挑战，不建立已认证会话。
+                return start_challenge(req, u) or {}
+            record_audit("login_success", actor=u, target=u, request=req)
+        # 登录成功后轮换会话标识，避免旧 Cookie 被继续使用。
+        req.session.cycle_key()
         login(req, u)
+        req.session["otp_verified"] = False
     elif op == "mail" and req.user.is_authenticated:
         return {
             "message": configure(
@@ -175,6 +268,199 @@ def account(req, op):
     else:
         raise ValueError("操作不可用。")
     return {}
+
+
+def _iso(value):
+    return value.isoformat() if value is not None else None
+
+
+@endpoint("GET")
+def export_account(req):
+    """导出当前账号自己的档案、观测、报告、处置与影像清单。"""
+    requested = req.GET.get("user")
+    if requested is not None and requested != str(req.user.pk):
+        raise Http404("未找到。")
+    user = req.user
+    plants = list(Plant.objects.filter(owner=user).order_by("id"))
+    observations = list(
+        Observation.objects.filter(plant__owner=user)
+        .select_related("plant")
+        .order_by("plant_id", "taken", "id")
+    )
+    alerts = list(
+        Alert.objects.filter(plant__owner=user)
+        .order_by("id")
+        .values("id", "plant_id", "start_id", "last_id", "ended")
+    )
+    actions = list(
+        Action.objects.filter(plant__owner=user)
+        .order_by("id")
+        .values("id", "plant_id", "shot_id", "routine", "note", "created")
+    )
+    notices = list(
+        Notice.objects.filter(plant__owner=user)
+        .order_by("id")
+        .values("id", "plant_id", "key", "text", "created", "seen", "emailed")
+    )
+    images = []
+    photos = (
+        Photo.objects.filter(shot__plant__owner=user)
+        .select_related("shot")
+        .order_by("shot_id", "id")
+    )
+    for photo in photos:
+        for kind in ("original", "overlay"):
+            content = getattr(photo, kind)
+            images.append(
+                {
+                    "shot_id": photo.shot_id,
+                    "plant_id": photo.shot.plant_id,
+                    "kind": kind,
+                    "mime": photo.mime if kind == "original" else "image/jpeg",
+                    "bytes": len(content),
+                    "sha256": hashlib.sha256(content).hexdigest(),
+                    "url": f"/api/images/{photo.shot_id}/{kind}",
+                }
+            )
+    registration = getattr(user, "registrationname", None)
+    payload = {
+        "exported_at": _iso(timezone.now()),
+        "account": {
+            "id": user.pk,
+            "login_name": user.username,
+            "name": registration.name if registration else user.username,
+            "display": user.first_name,
+            "email": user.email,
+            "date_joined": _iso(user.date_joined),
+            "last_login": _iso(user.last_login),
+            "is_staff": user.is_staff,
+            "is_active": user.is_active,
+        },
+        "plants": [
+            {
+                "id": p.pk,
+                "name": p.name,
+                "variety": p.variety,
+                "interval": p.interval,
+                "due": _iso(p.due),
+                "reminders_paused_until": _iso(p.reminders_paused_until),
+            }
+            for p in plants
+        ],
+        "observations": [
+            {
+                "id": s.pk,
+                "plant_id": s.plant_id,
+                "taken": _iso(s.taken),
+                "uploaded": _iso(s.uploaded),
+                "is_base": s.is_base,
+                "baseline_id": s.baseline_id,
+                "digest": s.digest,
+                "reason": s.reason,
+                "metrics": s.metrics,
+                "deductions": s.deductions,
+                "score": s.score,
+                "version": s.version,
+                "level": s.level,
+                "trend": s.trend,
+            }
+            for s in observations
+        ],
+        "reports": [
+            {
+                "shot_id": s.pk,
+                "plant_id": s.plant_id,
+                "taken": _iso(s.taken),
+                "score": s.score,
+                "level": s.level,
+                "trend": s.trend,
+                "baseline_id": s.baseline_id,
+                "metrics": s.metrics,
+                "deductions": s.deductions,
+                "version": s.version,
+            }
+            for s in observations
+            if s.score is not None
+        ],
+        "alerts": alerts,
+        "actions": actions,
+        "notices": notices,
+        "images": images,
+    }
+    record_audit(
+        "data_export",
+        actor=user,
+        target=user,
+        request=req,
+        detail={
+            "plants": len(plants),
+            "observations": len(observations),
+            "images": len(images),
+        },
+    )
+    response = JsonResponse(
+        payload, json_dumps_params={"ensure_ascii": False, "indent": 2}
+    )
+    response["Content-Disposition"] = (
+        f'attachment; filename="plant-export-{user.pk}.json"'
+    )
+    return response
+
+
+@endpoint("POST")
+@transaction.atomic
+def delete_account(req):
+    """密码加确认文本二次确认后删除账号及关联数据，保留最小审计。"""
+    password = req.POST.get("password", "")
+    confirmation = req.POST.get("confirm", "").strip()
+    if not password:
+        error = ValueError("请输入当前密码。")
+        attach_audit(
+            error,
+            "account_delete",
+            actor=req.user,
+            target=req.user,
+            result="failure",
+            detail={"reason": "missing_password"},
+        )
+        raise error
+    if not req.user.check_password(password):
+        error = ValueError("密码有误。")
+        attach_audit(
+            error,
+            "account_delete",
+            actor=req.user,
+            target=req.user,
+            result="failure",
+            detail={"reason": "invalid_password"},
+        )
+        raise error
+    if confirmation != "删除账号":
+        error = ValueError("请输入“删除账号”完成确认。")
+        attach_audit(
+            error,
+            "account_delete",
+            actor=req.user,
+            target=req.user,
+            result="failure",
+            detail={"reason": "confirmation"},
+        )
+        raise error
+    user = req.user
+    counts = {
+        "plants": Plant.objects.filter(owner=user).count(),
+        "observations": Observation.objects.filter(plant__owner=user).count(),
+        "images": Photo.objects.filter(shot__plant__owner=user).count(),
+        "alerts": Alert.objects.filter(plant__owner=user).count(),
+        "actions": Action.objects.filter(plant__owner=user).count(),
+        "notices": Notice.objects.filter(plant__owner=user).count(),
+    }
+    record_audit(
+        "account_delete", actor=user, target=user, request=req, detail=counts
+    )
+    user.delete()
+    logout(req)
+    return {"deleted": True}
 
 
 def shot_data(s):
@@ -278,7 +564,7 @@ def plants(req):
 
 @endpoint("GET POST DELETE")
 def detail(req, pk):
-    p = get_object_or_404(Plant, pk=pk, owner=req.user)
+    p = owned_plant(req.user, pk)
     if req.method == "DELETE":
         p.delete()
         return {}
@@ -294,28 +580,18 @@ def detail(req, pk):
         p.save()
     shots = list(p.shots.all())
     shots_by_id = {shot.pk: shot for shot in shots}
-    # 每条记录用其对应版本的基线试算，包括基线更换前的历史报告。
+    # 当前评分是唯一总分；平滑值只作为曲线参考，不参与等级判定。
     reports = []
     for shot in shots:
         baseline = shots_by_id.get(shot.baseline_id)
-        analysis = (
-            preview_score(baseline.metrics, shot.metrics)
+        reference = (
+            {"score": preview_score(baseline.metrics, shot.metrics)["score"]}
             if baseline and shot.score is not None
             else None
         )
-        reports.append({**shot_data(shot), "analysis": analysis})
-    summary = plant_data(p)
-    preview = next(
-        (
-            r["analysis"]
-            for r in reversed(reports)
-            if r["ref"] == summary["base"] and r["analysis"]
-        ),
-        None,
-    )
+        reports.append({**shot_data(shot), "reference": reference})
     return {
-        "plant": summary,
-        "score_preview": preview,
+        "plant": plant_data(p),
         "scoring_rules": SCORING_RULES,
         "shots": reports,
         "alerts": list(
@@ -340,7 +616,7 @@ def detail(req, pk):
 @endpoint("POST")
 def care(req, pk, operation):
     """管理本人植物的日常养护和拍摄暂停偏好。"""
-    plant = get_object_or_404(Plant, pk=pk, owner=req.user)
+    plant = owned_plant(req.user, pk)
     if operation == "log":
         routine = req.POST.get("routine")
         taken = parse_datetime(req.POST.get("taken", ""))
@@ -370,7 +646,7 @@ def care(req, pk, operation):
 
 @endpoint("POST")
 def upload(req, pk):
-    p = get_object_or_404(Plant, pk=pk, owner=req.user)
+    p = owned_plant(req.user, pk)
     taken, data = read_photo(req)
     shot = store(p, taken, data, req.POST.get("base") == "1")
     return shot_data(shot)
@@ -378,7 +654,7 @@ def upload(req, pk):
 
 @endpoint("GET")
 def trend(req, pk):
-    p = get_object_or_404(Plant, pk=pk, owner=req.user)
+    p = owned_plant(req.user, pk)
     return {
         "points": list(
             p.shots.filter(score__isnull=False).values(
@@ -391,9 +667,15 @@ def trend(req, pk):
 @endpoint("GET")
 def image(req, pk, kind):
     qs = Observation.objects.select_related("photo")
-    if "shots" not in catalogs_for(req.user):
-        qs = qs.filter(plant__owner=req.user)
-    shot = get_object_or_404(qs, pk=pk)
+    if (
+        req.user.is_staff
+        and req.session.get("otp_verified")
+        and "shots" in catalogs_for(req.user)
+    ):
+        # 管理员仅在显式拥有影像目录权限且完成二次验证时走独立查询。
+        shot = get_object_or_404(qs, pk=pk)
+    else:
+        shot = owned_shot(req.user, pk, qs)
     if kind not in ("original", "overlay"):
         raise ValueError("未知图片类型。")
     photo = shot.photo
@@ -408,7 +690,7 @@ def image(req, pk, kind):
 @endpoint("POST")
 def act(req, pk):
     with transaction.atomic():
-        event = get_object_or_404(Alert, pk=pk, plant__owner=req.user, ended=False)
+        event = owned_alert(req.user, pk, Alert.objects.filter(ended=False))
         Action.objects.create(
             plant=event.plant, shot=event.last, note=field(req, "note", 1200)
         )
@@ -434,6 +716,8 @@ def inbox(req):
 def stats(req):
     if not can_view_statistics(req.user):
         return JsonResponse({"error": "需要平台统计权限。"}, status=403)
+    if not is_verified(req):
+        return JsonResponse({"error": "需要完成管理员二次验证。"}, status=403)
     can_view_events = req.user.has_perm("monitor.view_alert")
     if req.GET.get("detail") == "events" and not can_view_events:
         return JsonResponse({"error": "需要查看预警的权限。"}, status=403)
@@ -458,5 +742,18 @@ def management_review(req, pk):
     if "shots" not in catalogs_for(req.user) or not req.user.has_perm("monitor.delete_observation"):
         return JsonResponse({"error": "缺少影像审核权限。"}, status=403)
     shot = get_object_or_404(Observation.objects.select_related("plant"), pk=pk)
-    remove_reviewed_shots(req.user, [shot], field(req, "reason", 500))
+    remove_reviewed_shots(req.user, [shot], field(req, "reason", 500), request=req)
     return {"removed": pk}
+
+
+@endpoint("GET", public=True)
+def health(req):
+    """就绪探针检查数据库连接，失败时不暴露内部错误。"""
+    from django.db import DatabaseError, connection
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except DatabaseError:
+        return JsonResponse({"status": "unavailable"}, status=503)
+    return {"status": "ok"}

@@ -11,7 +11,6 @@ interface Observation {
   reason: string;
   ref: number | null;
   score: number | null;
-  analysis?: { score: number } | null;
   metrics: Partial<Record<Metric, number>>;
   level: string;
   version: string;
@@ -43,7 +42,7 @@ const summary = computed(() => {
   if (a.reason || b.reason) return "含待重拍记录，无法计算分差。";
   if (a.score === null || b.score === null) return "基线照片仅作参照。";
   if (a.ref !== b.ref || a.version !== b.version) return "基线或算法版本不同，两次评分需分别解读。";
-  const diff = +((b.analysis?.score ?? b.score) - (a.analysis?.score ?? a.score)).toFixed(2);
+  const diff = +(b.score - a.score).toFixed(2);
   return diff === 0 ? "两次评分相同。" : `较晚一次${diff > 0 ? '上升' : '下降'} ${Math.abs(diff)} 分。`;
 });
 function dateLabel(s: Observation) {
@@ -68,7 +67,7 @@ function changeLater() {
             <select v-model.number="later" @change="changeLater"><option v-for="(s,i) in shots.slice(1)" :key="s.id" :value="i+1">{{dateLabel(s)}}</option></select>
           </label>
           <a :href="'/api/images/'+shot.id+'/original'" target="_blank"><img :src="'/api/images/'+shot.id+'/original'" :alt="dateLabel(shot)+' 原图'"></a>
-          <figcaption>{{ shot.base ? '健康基线' : shot.reason ? '待重拍' : (shot.analysis?.score ?? shot.score)+' 分' }}</figcaption>
+          <figcaption>{{ shot.base ? '健康基线' : shot.reason ? '待重拍' : shot.score+' 分' }}</figcaption>
           <button @click="emit('pick', shot.id)">{{side === 0 ? '较早' : '较晚'}}记录详情</button>
         </figure>
       </div>
