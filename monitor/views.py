@@ -44,7 +44,7 @@ from .ratelimit import (
     response as limit_response,
 )
 from .review import remove_reviewed_shots
-from .services import plant_data, score_level, store
+from .services import delete_plant, plant_data, score_level, store
 from .statistics import report
 from .totp import is_verified, start_challenge, verify_challenge
 from .vision import SCORING_RULES, inspect_photo, preview_score
@@ -458,6 +458,8 @@ def delete_account(req):
     record_audit(
         "account_delete", actor=user, target=user, request=req, detail=counts
     )
+    for plant in Plant.objects.filter(owner=user):
+        delete_plant(plant)
     user.delete()
     logout(req)
     return {"deleted": True}
@@ -566,7 +568,7 @@ def plants(req):
 def detail(req, pk):
     p = owned_plant(req.user, pk)
     if req.method == "DELETE":
-        p.delete()
+        delete_plant(p)
         return {}
     if req.method == "POST":
         fields = plant_fields(req)

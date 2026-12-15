@@ -17,6 +17,7 @@ from django.utils.html import format_html
 from .audit import sanitize_detail
 from .models import AuditEvent, Observation, Plant
 from .review import remove_reviewed_shots
+from .services import delete_plant
 from .workspace import DirectoryReturnMixin
 
 admin.site.site_header = "植序 · 平台管理"
@@ -38,6 +39,13 @@ class PlantAdmin(DirectoryReturnMixin, admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+    def delete_model(self, request, obj):
+        delete_plant(obj)
+
+    def delete_queryset(self, request, queryset):
+        for plant in queryset:
+            delete_plant(plant)
 
 
 class ReviewForm(forms.Form):
