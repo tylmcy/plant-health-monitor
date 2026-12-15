@@ -21,7 +21,7 @@ def _owned_related(model, user, pk, queryset=None):
 def owned_plant(user, pk):
     """读取本人植物；管理员也不会因此获得跨账号读取权限。"""
     _require_authenticated(user)
-    return get_object_or_404(Plant, pk=pk)
+    return get_object_or_404(Plant, pk=pk, owner=user)
 
 
 def owned_shot(user, pk, queryset=None):
