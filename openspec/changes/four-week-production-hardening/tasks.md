@@ -1,6 +1,6 @@
 # Tasks
 
-四周按周推进；每周五必须能演示或回滚。每项完成时在编号下追加测试命令、结果和证据路径（统一放 `docs/validation/2026-12-11-四周生产化/`）。勾选表示实现与验证均通过，当前完成 1.1–1.5、1.7、2.1–2.2、2.4–2.5；其中 1.5 标记为待考虑删去，2.3 已忽略，其余未完成。
+四周按周推进；每周五必须能演示或回滚。每项完成时在编号下追加测试命令、结果和证据路径（统一放 `docs/validation/2026-12-11-四周生产化/`）。勾选表示实现与验证均通过，当前完成 1.1–1.5、1.7、2.1–2.2、2.4–2.6；其中 1.5 标记为待考虑删去，2.3 已忽略，其余未完成。
 
 ## 1. 第 1 周：可信结果与登录入口
 
@@ -29,9 +29,8 @@
   - 完成记录：新增 `monitor/audit.py`、`AuditEvent` 模型与 `purge_audit` 命令；接入登录成功/失败、TOTP 绑定/登录/失败/恢复码、角色变更、影像撤除；管理员只读列表支持动作/结果/对象类型筛选，详情脱敏；`monitor/test_audit.py` 7 项通过（1.897s）；全量 `monitor` 81/81 通过（60.269s）。2.5 落地后已接入 `data_export`、`account_delete` 真实接口，并由 `monitor/test_account_data.py` 与浏览器用例覆盖成功/失败审计。证据 [2.4-审计日志.md](docs/validation/2026-12-11-四周生产化/2.4-审计日志.md)。
 - [x] 2.5 账号数据导出与删除。完成条件为用户可导出自己的档案、观测、报告、处置（JSON + 影像清单），可二次确认删除账号；删除后会话失效、影像与关联清理、保留最小审计记录；跨账号导出拒绝。测试：导出内容归属、删除后不可登录、无孤儿文件、重复删除幂等。
   - 完成记录：新增 `GET /api/account/export` 与 `POST /api/account/delete`，账号设置增加导出按钮和删除二次确认；`monitor/test_account_data.py` 4 项（0.913s）与浏览器 `test_export_and_delete_account`（5.682s）通过；全量 `monitor` 86/86 通过（65.236s）；`manage.py check`、前端构建和 `openspec validate --all --strict`（22 项）通过。2.4 的导出/账号删除审计接入已补齐。证据 [2.5-账号数据导出与删除.md](docs/validation/2026-12-11-四周生产化/2.5-账号数据导出与删除.md)。
-- [ ] 2.6 鉴权回归进 CI。完成条件为 `.github/workflows/ci.yml` 运行 Django 全量、前端构建、OpenSpec 校验；鉴权矩阵为必跑项；用一次故意失败验证阻止合并，随后恢复并保留成功记录。
-  - 当前状态：`.github/workflows/ci.yml` 已建立，分为鉴权矩阵与全量回归两个 job；本地鉴权矩阵 28 项通过，故意移除归属过滤后 5 项失败（退出码 1），恢复后 28 项通过；Django 全量 86 项通过（64.553s），前端构建和 OpenSpec（22 项）通过。证据 [2.6-CI与鉴权回归.md](docs/validation/2026-12-11-四周生产化/2.6-CI与鉴权回归.md)。
-  - 未勾选原因：GitHub 仓库当前为 private 且无 Pro，分支保护/Ruleset 接口返回 403，无法启用 Required checks；已确认的是门禁命令失败返回非零，尚未保证 GitHub 合并层面阻止。需将仓库设为 public 或升级 Pro 后，配置两个 job 为 Required checks 并复跑故意失败验证。
+- [x] 2.6 鉴权回归进 CI。完成条件为 `.github/workflows/ci.yml` 运行 Django 全量、前端构建、OpenSpec 校验；鉴权矩阵为必跑项；用一次故意失败验证阻止合并，随后恢复并保留成功记录。
+  - 完成记录：`.github/workflows/ci.yml` 分为鉴权矩阵与全量回归两个 job；本地鉴权矩阵 28 项通过，故意移除归属过滤后 5 项失败（退出码 1），恢复后 28 项通过；Django 全量 86 项通过（65.701s），前端构建和 OpenSpec（22 项）通过。GitHub 仓库已公开，`main` 已配置 Required checks（两个 job）、`strict=true`、`enforce_admins=true`；PR #1 上运行 `49475127779` 成功且可合并，故意破坏运行 `49475502198` 失败并使 `mergeStateStatus=BLOCKED`，恢复运行 `49475898695` 成功并回到 `CLEAN`。修复了鉴权 job 缺前端构建与登录后页面竞态（`frontend/src/App.vue` 的 `load()` 先等待数据再设置用户）。证据 [2.6-CI与鉴权回归.md](docs/validation/2026-12-11-四周生产化/2.6-CI与鉴权回归.md)。
 
 ## 3. 第 3 周：生产承载
 

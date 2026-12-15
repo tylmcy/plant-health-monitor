@@ -87,7 +87,7 @@ npm --prefix frontend run build
 openspec validate --all --strict
 ```
 
-持续集成在 `.github/workflows/ci.yml`：`auth-matrix` 必跑鉴权、越权、审计、账号数据与 TOTP 用例；`regression` 跑 Django 全量测试（Chromium 浏览器）、前端构建和 OpenSpec 校验。仓库把这两个 job 设为 Required checks 后，任一失败会阻止合并。
+持续集成在 `.github/workflows/ci.yml`：`auth-matrix` 必跑鉴权、越权、审计、账号数据与 TOTP 用例；`regression` 跑 Django 全量测试（Chromium 浏览器）、前端构建和 OpenSpec 校验。仓库已将这两个 job 设为 `main` 的 Required checks，任一失败会阻止合并。
 
 现有测试覆盖重复上传、历史补传、基线变更、暗图、评分明细、趋势与事件恢复、提醒去重、邮箱验证、审核及跨账号隔离。手机宽度浏览器已验证注册、建档、上传、报告、曲线渲染及处置记录。
 
