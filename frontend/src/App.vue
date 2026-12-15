@@ -128,11 +128,17 @@ async function api(path: string, form?: FormData, method?: string) {
 }
 async function load() {
   const session = await api("session");
-  user.value = session.user;
-  if (user.value && !user.value.staff) {
-    plants.value = (await api("plants")).plants;
-    inbox.value = await api("inbox");
+  const nextUser = session.user;
+  if (nextUser && !nextUser.staff) {
+    const [plantData, inboxData] = await Promise.all([
+      api("plants"),
+      api("inbox"),
+    ]);
+    plants.value = plantData.plants;
+    inbox.value = inboxData;
   }
+  // 账号、植株与消息都就绪后再切换界面，避免登录后页面先出现再被导航重置。
+  user.value = nextUser;
 }
 async function work(fn: () => Promise<void>) {
   if (busy.value) return;
