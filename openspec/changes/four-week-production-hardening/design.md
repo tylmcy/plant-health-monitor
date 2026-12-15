@@ -9,7 +9,7 @@
 **Goals:**
 
 - 在四周内把“评分可信、入口受控、越权可证、数据可恢复”四件事做完，并能用命令和证据复核。
-- 保持单机可部署：PostgreSQL + Redis + 本地私有影像目录 + 单 worker，不引入 Kubernetes、消息中间件或云对象存储的硬依赖。
+- 保持单机可部署：SQLite + Redis + 本地私有影像目录 + 单 worker，不引入 Kubernetes、消息中间件或云对象存储的硬依赖。
 - 第 4 周交付一个可演示、可验收的用户模块，而不是继续铺功能。
 
 **Non-Goals:**
@@ -28,7 +28,7 @@
 | --- | --- | --- | --- |
 | 1 | 可信结果与登录入口 | 固定种子、单一评分、账号+IP 限流、会话、管理员 TOTP | 同图 10 次同分；连续失败 429；未绑定 TOTP 的管理员进不了管理 API |
 | 2 | 鉴权与数据边界 | 对象级鉴权矩阵、审计、导出/删除、CI（2.3 网络边界已忽略） | 跨账号读写全部 404/403；审计可查 |
-| 3 | 生产承载 | PostgreSQL、Redis 共享桶、私有影像、持久任务、备份、健康检查、压测 | 重启不丢已接受任务；独立环境恢复成功；读 p95 < 1s |
+| 3 | 生产承载 | Redis 共享桶、私有影像、持久任务、SQLite 备份、健康检查、压测（3.1 PostgreSQL 迁移已忽略） | 重启不丢已接受任务；SQLite 备份可恢复；读 p95 < 1s |
 | 4 | 报告与发布 | 单株报告、版本发布、验收、OpenSpec 归档 | 所有者可导出、非所有者被拒；全流程验收通过 |
 
 第 3 周最重，允许砍掉 S3 兼容和 Celery，保留“本地私有目录 + DB 队列 + 单 worker”的最小生产形态；第 4 周报告只做打印视图，不做服务端 PDF。
@@ -75,11 +75,11 @@
 
 ### 7. 运行形态：单机最小生产
 
-- **PostgreSQL 16**：`DATABASE_URL` 切换，去掉 SQLite 的 `IMMEDIATE` 事务选项；CI 用 Postgres service，开发保留 SQLite 回退。
+- **SQLite（保持现状）**：3.1 迁移 PostgreSQL 已忽略；继续使用 SQLite 与 `IMMEDIATE` 事务选项；CI 不增加 Postgres service，不做 Postgres 回归或迁移演练。
 - **Redis 7**：只做共享限流和短期缓存，不做任务队列；Redis 不可用时写请求 503，读请求继续。
 - **私有影像目录**：`MEDIA_ROOT` 放仓库外，`Photo` 存相对路径 + sha256；Nginx 禁止直连 `/media/`，Django 授权后 `FileResponse`；上传时 Pillow 重编码剥离 EXIF。S3 兼容留接口但不实现。
-- **DB 队列 + 单 worker**：`Job` 表（kind、payload、status、attempts、run_after、locked_at），`run_worker` 用 `select_for_update(skip_locked=True)` 取任务；分析上传返回 202，前端轮询；提醒任务按 `Notice` 唯一键去重。备选 Celery 功能全但多一套 broker/监控，四周内不划算。
-- **备份**：`pg_dump -Fc` + 影像目录 tar，systemd timer 每日执行；恢复脚本在独立库演练，RPO 24h、RTO 2h。
+- **DB 队列 + 单 worker**：`Job` 表（kind、payload、status、attempts、run_after、locked_at），`run_worker` 在 SQLite 写事务中原子领取任务，默认单 worker；分析上传返回 202，前端轮询；提醒任务按 `Notice` 唯一键去重。备选 Celery 功能全但多一套 broker/监控，四周内不划算。
+- **备份**：`sqlite3 .backup`（或 Python `sqlite3` 备份 API）+ 影像目录 tar，systemd timer 每日执行；恢复脚本在独立目录/独立库演练，RPO 24h、RTO 2h。
 - **健康检查**：`/healthz` 检查 DB、Redis、磁盘余量；返回 200/503，不泄露内部细节。
 
 ### 8. 报告用打印视图，不做服务端 PDF
@@ -90,14 +90,14 @@
 
 ### 9. 测试与 CI 是交付物
 
-每周新增测试与代码同批合入；CI 跑 Django 全量、前端构建、OpenSpec 校验；第 2 周加鉴权矩阵，第 3 周加 Postgres/Redis 集成与恢复演练。测试命令、耗时、证据路径写进 tasks 的完成记录。
+每周新增测试与代码同批合入；CI 跑 Django 全量、前端构建、OpenSpec 校验；第 2 周加鉴权矩阵，第 3 周加 Redis 集成与恢复演练（不包含 PostgreSQL）。测试命令、耗时、证据路径写进 tasks 的完成记录。
 
 ## Risks / Trade-offs
 
 - [2FA 把管理员锁在门外] → 首次绑定生成 10 个恢复码；保留一个离线应急管理员账号；停用 2FA 需超级管理员 + 审计。
-- [Postgres 迁移失败或数据不一致] → 先克隆库演练，比较行数、外键、影像 sha256；保留 SQLite 快照与旧版本回滚；迁移脚本可重跑。
+- [SQLite 备份损坏或恢复不一致] → 备份后用独立目录恢复演练，比较行数、外键和影像 sha256；保留旧库快照与旧版本回滚；备份脚本可重跑。
 - [影像迁出 BLOB 后丢失或直链泄露] → 迁移时逐张校验哈希；Nginx 禁 `/media/`；授权接口只返回当前用户资源；保留旧 BLOB 一周再删列。
-- [第 3 周做不完] → 砍 S3 和 Celery，保留本地目录 + DB 队列；若 Postgres 也受阻，先完成 Redis + 影像 + 备份，Postgres 顺延到第 4 周前半，报告降级为只读页。
+- [第 3 周做不完] → 砍 S3 和 Celery，保留本地目录 + DB 队列；先完成 Redis + 影像 + SQLite 备份，报告可降级为只读页。
 - [第 4 周报告或发布滑期] → 报告只做打印视图；发布验收清单提前到第 3 周末预演；必要时把“账号导出/删除”挪到下一期，不挪鉴权和备份。
 - [限流误伤真实用户] → 组合键 + 账号级桶容量留余量；429 带重试时间；监控 429 比例，异常时先调容量再改策略。
 
@@ -105,10 +105,10 @@
 
 1. 第 1 周先上确定性、评分口径和登录限流；评分回填前备份数据库，回填后抽查 10 条并保留旧字段一周。
 2. 第 2 周上鉴权、审计、2FA；2.3 网络边界已忽略，不再收紧公网 `/admin`。
-3. 第 3 周按“影像迁移 → Postgres 迁移 → Redis → 队列 → 备份”顺序；每步可独立回滚。影像迁移保留旧 BLOB，Postgres 迁移保留 SQLite 快照。
+3. 第 3 周按“影像迁移 → Redis → 队列 → 备份”顺序；每步可独立回滚。影像迁移保留旧 BLOB；数据库继续 SQLite 并保留快照。3.1 PostgreSQL 迁移已忽略。
 4. 第 4 周发版；版本号、迁移、静态资源、健康检查、回滚脚本一并交付；OpenSpec 归档后更新部署文档。
 
 ## Open Questions
 
-- 目标服务器是否已具备 PostgreSQL/Redis？未定则用 docker compose 在本机与单机服务器同构部署，不改变任务拆分。
+- 目标服务器是否已具备 Redis？未定则用 docker compose 在本机与单机服务器同构部署，不改变任务拆分；SQLite 文件放在持久化磁盘并纳入备份。
 - 报告是否需要单位/学校模板？先按通用单株报告，模板化留到答辩前按需调整。
