@@ -1,4 +1,6 @@
 
+import json
+
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.admin.models import DELETION, LogEntry
@@ -12,8 +14,10 @@ from django.template.response import TemplateResponse
 from django.urls import path
 from django.utils.html import format_html
 
-from .models import Observation, Plant
+from .audit import sanitize_detail
+from .models import AuditEvent, Observation, Plant
 from .review import remove_reviewed_shots
+from .services import delete_plant
 from .workspace import DirectoryReturnMixin
 
 admin.site.site_header = "植序 · 平台管理"
@@ -35,6 +39,13 @@ class PlantAdmin(DirectoryReturnMixin, admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+    def delete_model(self, request, obj):
+        delete_plant(obj)
+
+    def delete_queryset(self, request, queryset):
+        for plant in queryset:
+            delete_plant(plant)
 
 
 class ReviewForm(forms.Form):
@@ -153,8 +164,60 @@ class ObservationAdmin(admin.ModelAdmin):
                     "form": form,
                 },
             )
-        remove_reviewed_shots(request.user, shots, form.cleaned_data["reason"])
+        remove_reviewed_shots(request.user, shots, form.cleaned_data["reason"], request=request)
         self.message_user(request, "已撤除影像并重算，可在影像审核记录中核对结果。")
+
+
+@admin.register(AuditEvent)
+class AuditEventAdmin(admin.ModelAdmin):
+    """审计只读；列表支持动作、结果、对象类型筛选。"""
+
+    list_display = (
+        "created_at",
+        "actor_label",
+        "action",
+        "target_type",
+        "target_label",
+        "source_ip",
+        "result",
+    )
+    list_filter = ("action", "result", "target_type")
+    search_fields = ("actor_label", "target_label", "target_id", "source_ip")
+    date_hierarchy = "created_at"
+    ordering = ("-created_at", "-id")
+    list_select_related = ("actor",)
+    fields = (
+        "created_at",
+        "actor",
+        "actor_label",
+        "action",
+        "target_type",
+        "target_id",
+        "target_label",
+        "source_ip",
+        "result",
+        "detail_view",
+    )
+    readonly_fields = fields
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
+    @admin.display(description="详情（已脱敏）")
+    def detail_view(self, obj):
+        text = json.dumps(sanitize_detail(obj.detail), ensure_ascii=False, indent=2)
+        return format_html("<pre>{}</pre>", text)
 
 
 # 身份与授权变更集中由超级管理员负责。受委派的资料维护员只编辑普通账号资料。

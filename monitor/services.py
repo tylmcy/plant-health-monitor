@@ -4,8 +4,21 @@ from statistics import linear_regression, median
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Alert, Notice, Observation, Photo
-from .vision import evaluate, preview_score
+from .models import Action, Alert, Notice, Observation, Photo
+from .vision import evaluate
+
+
+@transaction.atomic
+def delete_plant(plant):
+    """按对象关系显式清理，避免 MySQL 级联删除遇到外键顺序限制。"""
+    shots = Observation.objects.filter(plant=plant)
+    Photo.objects.filter(shot__plant=plant).delete()
+    Alert.objects.filter(plant=plant).delete()
+    Action.objects.filter(plant=plant).delete()
+    Notice.objects.filter(plant=plant).delete()
+    shots.update(baseline=None)
+    shots.delete()
+    plant.delete()
 
 
 def score_level(score):
@@ -140,9 +153,6 @@ def plant_data(p):
         "base": base.pk if base else None,
         "last_taken": last.taken if last else base.taken if base else None,
         "score": last.score if last else None,
-        "analysis_score": preview_score(base.metrics, last.metrics)["score"]
-        if last
-        else None,
         "level": last.level if last else "待评估",
         "trend": last.trend if last else "观测不足",
     }

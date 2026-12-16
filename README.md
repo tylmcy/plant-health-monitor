@@ -87,8 +87,36 @@ npm --prefix frontend run build
 openspec validate --all --strict
 ```
 
+## 数据库切换与迁移
+
+本地默认使用 `db.sqlite3`。在项目根目录放置被 Git 忽略的 `.env`，写入 `DATABASE_URL=mysql://用户:密码@127.0.0.1:3306/库名`，Django 会自动读取并切换到 MySQL；也可以显式设置 `GARDEN_DB_ENGINE=mysql` 及 `GARDEN_DB_NAME`、`GARDEN_DB_USER`、`GARDEN_DB_PASSWORD`、`GARDEN_DB_HOST`、`GARDEN_DB_PORT`。MySQL 需要 `mysqlclient`（见 `requirements-production.txt`）和已加载的时区表。
+
+新库先执行 `manage.py migrate`，再用下面的命令把现有 SQLite 业务数据复制过去；命令会校验行数、外键、影像哈希和自增主键，源库只读，重复导入需显式加 `--force`：
+
+```sh
+.venv/bin/python manage.py migrate_sqlite_to_mysql --yes
+```
+
+生产配置仍要求 `DJANGO_SECRET_KEY`、`DJANGO_ALLOWED_HOSTS`、`REDIS_URL`，数据库连接使用 `DATABASE_URL`（或 SQLite 的 `GARDEN_DB`）。
+
+持续集成在 `.github/workflows/ci.yml`：`auth-matrix` 必跑鉴权、越权、审计、账号数据与 TOTP 用例；`regression` 跑 Django 全量测试（Chromium 浏览器）、前端构建和 OpenSpec 校验。仓库已将这两个 job 设为 `main` 的 Required checks，任一失败会阻止合并。
+
 现有测试覆盖重复上传、历史补传、基线变更、暗图、评分明细、趋势与事件恢复、提醒去重、邮箱验证、审核及跨账号隔离。手机宽度浏览器已验证注册、建档、上传、报告、曲线渲染及处置记录。
 
 项目已有实拍时序实验，预警召回率与误报率仍需独立标记数据验证。当前权重与颜色阈值为原型参数。尺度质检依据冠层占画面比例，无法区分所有取景变化与真实株形变化。
 
 [研究设计](docs/designs/2026-12-05-绿植健康监测系统初步设计.md) · [OpenSpec 任务状态](openspec/changes/build-plant-monitor/tasks.md)
+
+## 请求频率保护
+
+本地默认启用 Redis 共享令牌桶，连接 `REDIS_URL`（默认 `redis://127.0.0.1:6379/0`）。
+全局桶容量 120，每秒补充 2 个令牌；登录按「可信 IP + 账号」组合桶（5 次 / 30 秒）加账号慢速桶（10 次 / 小时），连续失败 5 次起进入 30 秒递增到 15 分钟的退避，成功登录后清零。
+注册、上传、邮件与资料修改有单独额度。耗尽后返回 429 和 Retry-After，页面显示中文重试提示。
+
+会话 Cookie 设置 HttpOnly、SameSite=Lax，生产配置强制 Secure；登录成功轮换 session key，注销立即失效，改密使其他会话失效。
+
+所有应用进程共享同一 Redis；Redis 不可用时写请求返回 503 和 Retry-After，已授权读取继续。
+直连模式忽略转发头。反向代理部署时只把实际可信代理网段填入 GARDEN_TRUSTED_PROXIES，
+同时配置代理的来源头与源站防火墙。应用限流需配合云端防护和代理层请求体/连接限制。
+
+专用测试运行 .venv/bin/python manage.py test monitor.test_ratelimit；需要本机 Redis 可用，测试使用第 15 号库并自动清空。

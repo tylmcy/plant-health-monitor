@@ -2,12 +2,15 @@
 
 import hashlib
 import io
+import threading
 
 import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 LIMIT = 10 * 1024 * 1024
+# GrabCut 的 GMM 初始化使用进程级 RNG；固定种子并串行化，避免同图不同分。
+_GRABCUT_LOCK = threading.Lock()
 
 
 def crown_mask(bgr, box):
@@ -21,7 +24,9 @@ def crown_mask(bgr, box):
         int(bh * h) - 2,
     )
     mask = np.zeros((h, w), np.uint8)
-    cv2.grabCut(bgr, mask, rect, None, None, 3, cv2.GC_INIT_WITH_RECT)
+    with _GRABCUT_LOCK:
+        cv2.setRNGSeed(0)
+        cv2.grabCut(bgr, mask, rect, None, None, 3, cv2.GC_INIT_WITH_RECT)
     return (mask & 1).astype(bool)
 
 

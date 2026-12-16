@@ -1,0 +1,12 @@
+[Unit]
+Description=Plant reminder scan
+
+[Service]
+Type=oneshot
+User=plant
+Group=plant
+WorkingDirectory=/srv/plant-health-monitor
+EnvironmentFile=/etc/plant-monitor.env
+Environment=DJANGO_SETTINGS_MODULE=garden.production
+ExecStart=/srv/plant-health-monitor/.venv/bin/python manage.py remind
+UMask=0077

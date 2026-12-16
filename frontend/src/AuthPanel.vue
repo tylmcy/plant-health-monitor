@@ -3,16 +3,33 @@ import { computed, ref } from "vue";
 
 import { newPasswordHint, passwordFormatError } from "./password";
 
-defineProps<{ busy: boolean; error: string }>();
+const props = defineProps<{
+  busy: boolean;
+  error: string;
+  totp?: {
+    stage: "setup" | "verify";
+    account: string;
+    secret?: string;
+    uri?: string;
+    qr?: string;
+  } | null;
+  recoveryCodes?: string[];
+}>();
 const emit = defineEmits<{
   authenticate: [mode: "login" | "register", data: FormData];
+  verify: [data: FormData];
+  continue: [];
+  cancel: [];
   clearError: [];
 }>();
 const signup = ref(false);
 const submitted = ref(false);
 const name = ref("");
 const password = ref("");
+const code = ref("");
+const codeError = ref("");
 const visible = ref(false);
+const setup = computed(() => props.totp?.stage === "setup");
 const accountInput = ref<HTMLInputElement>();
 const passwordInput = ref<HTMLInputElement>();
 const nameError = computed(() =>
@@ -32,6 +49,25 @@ function switchMode() {
   accountInput.value?.focus();
 }
 
+function sendCode() {
+  codeError.value = "";
+  if (!code.value.trim()) {
+    codeError.value = "请输入验证码或恢复码。";
+    return;
+  }
+  emit("clearError");
+  const data = new FormData();
+  data.set("code", code.value.trim());
+  emit("verify", data);
+}
+
+function cancelCode() {
+  code.value = "";
+  codeError.value = "";
+  emit("clearError");
+  emit("cancel");
+}
+
 function send() {
   submitted.value = true;
   emit("clearError");
@@ -49,7 +85,57 @@ function send() {
 <template>
   <div class="auth-layout">
   <div class="auth-art"><div><h2>家庭绿植<br/>健康监测</h2><p>拍摄记录 · 健康趋势 · 养护提醒</p></div></div>
-  <section class="auth-card" aria-labelledby="auth-title">
+  <section v-if="recoveryCodes?.length" class="auth-card" aria-labelledby="recovery-title">
+    <h1 id="recovery-title">保存一次性恢复码</h1>
+    <p class="totp-copy">
+      管理员账号已绑定二次验证。以下恢复码只显示这一次，请离线保存；每张只能使用一次，用于验证器丢失时登录。
+    </p>
+    <ol class="recovery-codes">
+      <li v-for="item in recoveryCodes" :key="item">{{ item }}</li>
+    </ol>
+    <button class="primary" type="button" :disabled="busy" @click="emit('continue')">
+      {{ busy ? "正在进入…" : "我已保存，进入工作台" }}
+    </button>
+  </section>
+  <section v-else-if="totp" class="auth-card" aria-labelledby="totp-title">
+    <h1 id="totp-title">{{ setup ? "绑定管理员验证器" : "管理员二次验证" }}</h1>
+    <template v-if="setup">
+      <p class="totp-copy">请用验证器 App 扫描二维码，或手动输入密钥。</p>
+      <img v-if="totp.qr" class="totp-qr" :src="totp.qr" alt="管理员验证器二维码" />
+      <p class="totp-secret">密钥：<code>{{ totp.secret }}</code></p>
+      <p class="totp-uri">手动添加地址：<code>{{ totp.uri }}</code></p>
+    </template>
+    <p v-else class="totp-copy">
+      账号 {{ totp.account }} 需要二次验证。请输入验证器显示的 6 位验证码，或使用一次性恢复码。
+    </p>
+    <form novalidate @submit.prevent="sendCode" @input="emit('clearError')" :aria-busy="busy">
+      <div class="field">
+        <label for="totp-code">验证码或恢复码</label>
+        <input
+          id="totp-code"
+          v-model="code"
+          name="code"
+          required
+          maxlength="40"
+          autocomplete="one-time-code"
+          spellcheck="false"
+          placeholder="6 位验证码或恢复码"
+          :aria-invalid="!!codeError"
+          aria-describedby="totp-feedback"
+        />
+        <div id="totp-feedback" class="feedback" aria-live="polite">{{ codeError }}</div>
+      </div>
+      <p v-if="error" role="alert" class="server-error">{{ error }}</p>
+      <button class="primary" type="submit" :disabled="busy">
+        {{ busy ? "正在验证…" : setup ? "验证并绑定" : "验证" }}
+      </button>
+    </form>
+    <p v-if="setup" class="hint">首次绑定后会显示 10 个一次性恢复码，请妥善保存。</p>
+    <p class="switch">
+      <button type="button" :disabled="busy" @click="cancelCode">返回登录</button>
+    </p>
+  </section>
+  <section v-else class="auth-card" aria-labelledby="auth-title">
 
     <h1 id="auth-title">{{ signup ? "注册植序账号" : "账号登录" }}</h1>
     <form
@@ -232,5 +318,50 @@ function send() {
 }
 .switch button {
   padding: 6px;
+}
+.totp-qr {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  margin: 0 auto 18px;
+  border: 1px solid #e1e6dd;
+  border-radius: 10px;
+}
+.totp-copy {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #4f5d53;
+  margin: 0 0 18px;
+}
+.totp-secret,
+.totp-uri {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
+}
+.totp-secret code,
+.totp-uri code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #f1f5ef;
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.recovery-codes li {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  text-align: center;
+  padding: 9px 6px;
+  border: 1px dashed #b8c7b7;
+  border-radius: 7px;
+  background: #f8faf7;
 }
 </style>

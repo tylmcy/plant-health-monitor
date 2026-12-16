@@ -1,0 +1,10 @@
+[Unit]
+Description=Run plant reminder scan each minute
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+Unit=plant-remind.service
+
+[Install]
+WantedBy=timers.target

@@ -1,3 +1,5 @@
+from django.test import override_settings
+
 """使用隔离数据库及可控像素输入验证主流程，实拍准确性需独立标注样本。"""
 
 from datetime import timedelta
@@ -9,12 +11,13 @@ from django.contrib.auth.models import Permission, User
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import Client, TestCase, override_settings
+from django.test import Client, TestCase
 from django.utils import timezone
 from PIL import Image, ImageDraw
 
+from .testhelpers import staff_session
 from .models import Notice, Observation, Plant
-from .services import classify
+from .services import classify, score_level
 from .vision import evaluate, preview_score
 
 
@@ -41,6 +44,7 @@ def photograph(yellow=0, dark=False, brown=0):
     return SimpleUploadedFile("plant.png", buf.getvalue(), "image/png")
 
 
+@override_settings(RATE_LIMIT_ENABLED=False)
 class AccountEntryTests(TestCase):
     def test_first_visit_registration_and_return_login(self):
         """模拟首次访问、注册、退出、输错密码及再次登录，检查 CSRF 轮换。"""
@@ -67,6 +71,7 @@ class AccountEntryTests(TestCase):
         self.assertEqual(client.get("/api/plants").status_code, 200)
 
 
+@override_settings(RATE_LIMIT_ENABLED=False)
 class MonitorTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user("gardener", password="secret-for-tests")
@@ -138,8 +143,8 @@ class MonitorTests(TestCase):
         self.client.force_login(self.owner)
         self.assertEqual(self.client.get("/api/avatar").content, original.content)
 
-    def test_progressive_score_preview(self):
-        """冠层变化跨过旧封顶点时仍逐渐扣分，原观测评分保持一致。"""
+    def test_reference_score_is_auxiliary(self):
+        """平滑值只作为曲线参考，API 只暴露一个持久化评分。"""
         base = {"yellow": 7, "brown": 2, "cover": 55}
         scores = [
             preview_score(base, {**base, "cover": 55 - drop})
@@ -151,7 +156,48 @@ class MonitorTests(TestCase):
         shot = self.upload(1)
         result = self.client.get(self.url).json()
         self.assertEqual(result["plant"]["score"], shot["score"])
-        self.assertEqual(result["score_preview"]["score"], 95)
+        self.assertNotIn("analysis_score", result["plant"])
+        self.assertNotIn("score_preview", result)
+        latest = result["shots"][-1]
+        self.assertEqual(latest["score"], shot["score"])
+        self.assertEqual(latest["reference"]["score"], 95)
+        self.assertNotIn("analysis", latest)
+
+    def test_single_score_and_alert_are_consistent(self):
+        """详情、趋势、预警与通知引用同一评分和等级。"""
+        shot = self.upload(1, 5)
+        result = self.client.get(self.url).json()
+        own = next(s for s in result["shots"] if s["id"] == shot["id"])
+        self.assertEqual(result["plant"]["score"], shot["score"])
+        self.assertEqual(result["plant"]["level"], own["level"])
+        self.assertEqual(own["score"], shot["score"])
+        self.assertEqual(own["score_level"], score_level(shot["score"]))
+        points = self.client.get(self.url + "/trend").json()["points"]
+        self.assertEqual(
+            next(p["score"] for p in points if p["id"] == shot["id"]), shot["score"]
+        )
+        alert = Plant.objects.get().alerts.get()
+        self.assertEqual(alert.last_id, shot["id"])
+        self.assertEqual(alert.last.level, own["level"])
+        notice = Notice.objects.get(key=f"risk-{shot['id']}")
+        self.assertIn(f"{shot['score']:g}", notice.text)
+        self.assertIn(own["level"], notice.text)
+        self.assertIn("reference", own)
+
+    def test_rebuild_scores_command(self):
+        """存量观测可由管理命令重算，预演不写入。"""
+        shot = self.upload(1, 4)
+        Observation.objects.filter(pk=shot["id"]).update(
+            score=1, level="严重", trend="持续下降"
+        )
+        call_command("rebuild_scores", "--dry-run")
+        self.assertEqual(Observation.objects.get(pk=shot["id"]).score, 1)
+        call_command("rebuild_scores")
+        fixed = Observation.objects.get(pk=shot["id"])
+        self.assertEqual(fixed.score, shot["score"])
+        self.assertEqual(
+            fixed.level, self.client.get(self.url).json()["plant"]["level"]
+        )
 
     def test_quality_and_score(self):
         shot = self.upload(1)
@@ -217,6 +263,7 @@ class MonitorTests(TestCase):
         self.assertEqual(Notice.objects.count(), 1)
         self.owner.is_superuser = self.owner.is_staff = True
         self.owner.save()
+        staff_session(self.client, self.owner)
         self.assertEqual(self.client.get("/api/stats").json()["plants"], 1)
         shot = self.upload(2, 5)
         event = Plant.objects.get().alerts.get()
@@ -263,6 +310,7 @@ class MonitorTests(TestCase):
         self.assertEqual(self.client.get(url + "reviews/").status_code, 302)
         self.owner.is_staff = True
         self.owner.save()
+        staff_session(self.client, self.owner)
         self.assertEqual(self.client.get(url + "reviews/").status_code, 403)
         self.owner.user_permissions.add(
             Permission.objects.get(codename="view_observation")

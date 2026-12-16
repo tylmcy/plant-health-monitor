@@ -1,0 +1,17 @@
+[Unit]
+Description=Plant monitoring web
+After=network.target
+
+[Service]
+User=plant
+Group=plant
+WorkingDirectory=/srv/plant-health-monitor
+EnvironmentFile=/etc/plant-monitor.env
+Environment=DJANGO_SETTINGS_MODULE=garden.production
+ExecStart=/srv/plant-health-monitor/.venv/bin/gunicorn -c deploy/gunicorn.conf.py garden.wsgi:application
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -8,7 +8,6 @@ type Shot = {
   base: boolean;
   reason: string;
   score: number | null;
-  analysis?: { score: number } | null;
   level: string;
 };
 type History = {
@@ -100,7 +99,7 @@ const entries = computed(() => {
       ? "健康基线"
       : s.reason
         ? "待重拍 · " + s.reason
-        : (s.analysis?.score ?? s.score) + " 分 · " + s.level,
+        : s.score + " 分 · " + s.level,
   }));
   for (const event of data.alerts) {
     const shot = shots.get(event.start_id);

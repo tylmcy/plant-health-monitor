@@ -13,9 +13,15 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 import secrets
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from django.core.exceptions import ImproperlyConfigured
+
+from .env import load_env
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_env(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -48,14 +54,18 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "monitor.ratelimit.RateLimitMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "monitor.totp.AdminOTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -83,15 +93,64 @@ WSGI_APPLICATION = "garden.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
+def _mysql_database(name, user, password, host, port):
+    return {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": name,
+        "USER": user,
+        "PASSWORD": password,
+        "HOST": host,
+        "PORT": str(port or 3306),
+        "OPTIONS": {"charset": "utf8mb4"},
+        "TEST": {"NAME": os.getenv("GARDEN_TEST_DB") or f"test_{name}"},
+    }
+
+
+def _database_config():
+    url = os.getenv("DATABASE_URL", "").strip()
+    if url:
+        parsed = urlsplit(url)
+        if parsed.scheme not in {
+            "mysql",
+            "mysql+pymysql",
+            "mysql+mysqldb",
+            "mysql+mysqlclient",
+        }:
+            raise ImproperlyConfigured("DATABASE_URL 必须是 MySQL 连接地址")
+        name = unquote(parsed.path.lstrip("/"))
+        if not name:
+            raise ImproperlyConfigured("DATABASE_URL 必须包含数据库名")
+        return _mysql_database(
+            name,
+            unquote(parsed.username or ""),
+            unquote(parsed.password or ""),
+            parsed.hostname or "127.0.0.1",
+            parsed.port or 3306,
+        )
+    engine = os.getenv("GARDEN_DB_ENGINE", "sqlite").strip().lower()
+    if engine == "mysql":
+        name = os.getenv("GARDEN_DB_NAME", "").strip()
+        if not name:
+            raise ImproperlyConfigured("GARDEN_DB_ENGINE=mysql 时必须设置 GARDEN_DB_NAME")
+        return _mysql_database(
+            name,
+            os.getenv("GARDEN_DB_USER", ""),
+            os.getenv("GARDEN_DB_PASSWORD", ""),
+            os.getenv("GARDEN_DB_HOST", "127.0.0.1"),
+            os.getenv("GARDEN_DB_PORT", "3306"),
+        )
+    if engine != "sqlite":
+        raise ImproperlyConfigured("GARDEN_DB_ENGINE 只支持 sqlite 或 mysql")
+    return {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": os.getenv("GARDEN_DB", BASE_DIR / "db.sqlite3"),
         # 浏览器回归可用独立文件数据库，避免服务线程共享内存连接。
         "TEST": {"NAME": os.getenv("GARDEN_TEST_DB")},
         "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
     }
-}
+
+
+DATABASES = {"default": _database_config()}
 
 
 # Password validation
@@ -126,6 +185,11 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [("app", BASE_DIR / "frontend/dist")]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# 会话 Cookie 属性在基础配置显式固定；Secure 由生产配置强制开启。
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = os.getenv("GARDEN_SECURE_COOKIES", "0") == "1"
+
 EMAIL_HOST = os.getenv("SMTP_HOST", "")
 EMAIL_PORT = int(os.getenv("SMTP_PORT", "587"))
 EMAIL_USE_TLS = os.getenv("SMTP_TLS", "1") == "1"
@@ -133,3 +197,28 @@ EMAIL_HOST_USER = os.getenv("SMTP_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("SMTP_FROM", EMAIL_HOST_USER)
 EMAIL_TIMEOUT = 8
+
+# 每项是桶容量及从空补满所需秒数；令牌随时间连续补充。
+RATE_LIMIT_ENABLED = os.getenv("GARDEN_RATE_LIMIT", "1") == "1"
+REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
+RATE_TRUSTED_PROXIES = [
+    item.strip()
+    for item in os.getenv("GARDEN_TRUSTED_PROXIES", "").split(",")
+    if item.strip()
+]
+RATE_LIMIT_POLICIES = {
+    "global": (120, 60),
+    # IP+账号组合桶；达到阈值后的退避由 login_failures 记录，30 秒起递增。
+    "login": (5, 30),
+    # 账号级慢速桶：换 IP 也不能无限制尝试同一账号。
+    "login_account": (10, 3600),
+    "register": (3, 3600),
+    "upload": (3, 60),
+    "mail": (3, 600),
+    "profile": (5, 300),
+    "totp": (10, 300),
+}
+
+# TOTP 验证码与恢复码
+OTP_TOTP_ISSUER = "植序"
+OTP_TOTP_THROTTLE_FACTOR = 0

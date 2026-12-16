@@ -17,15 +17,15 @@ echarts.use([
   CanvasRenderer,
 ]);
 
-type Metric = "score" | "legacy" | "yellow" | "brown" | "cover";
+type Metric = "score" | "reference" | "yellow" | "brown" | "cover";
 interface Shot {
   id: number;
   taken: string;
   base: boolean;
   reason: string;
   score: number | null;
-  analysis?: { score: number } | null;
-  metrics: Partial<Record<Exclude<Metric, "score" | "legacy">, number>>;
+  reference?: { score: number } | null;
+  metrics: Partial<Record<Exclude<Metric, "score" | "reference">, number>>;
 }
 interface Action {
   created: string;
@@ -38,8 +38,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ pick: [id: number] }>();
 const labels = {
-  score: "视觉评分",
-  legacy: "预警依据分",
+  score: "当前评分",
+  reference: "平滑参考（辅助）",
   yellow: "黄化比例",
   brown: "褐变比例",
   cover: "冠层覆盖",
@@ -108,8 +108,10 @@ const groups = computed(() => {
     const value = shot.reason
       ? null
       : metric.value === "score"
-        ? (shot.analysis?.score ?? null)
-        : metric.value === "legacy" ? shot.score : (shot.metrics[metric.value] ?? null);
+        ? shot.score
+        : metric.value === "reference"
+          ? (shot.reference?.score ?? null)
+          : (shot.metrics[metric.value] ?? null);
     if (!result.has(segment)) result.set(segment, []);
     result
       .get(segment)!
@@ -131,7 +133,7 @@ function draw() {
     ...groups.value.flat().map((p) => p.value[0]),
     ...marks.map((mark) => mark.xAxis),
   ];
-  const unit = ["score", "legacy"].includes(metric.value) ? " 分" : "%";
+  const unit = ["score", "reference"].includes(metric.value) ? " 分" : "%";
   chart?.setOption(
     {
       grid: { left: 46, right: 24, top: 22, bottom: 34 },
@@ -165,7 +167,7 @@ function draw() {
               symbol: "none",
               data: [
                 ...marks,
-                ...(metric.value === "legacy" && hasValues.value
+                ...(metric.value === "score" && hasValues.value
                   ? [
                       { yAxis: 80, name: "关注" },
                       { yAxis: 60, name: "严重" },
@@ -215,6 +217,9 @@ onBeforeUnmount(() => {
       清除日期筛选
     </button>
   </div>
+  <p v-if="metric === 'reference'" role="note">
+    平滑参考仅用于观察趋势，不参与预警、报告或等级判定；当前评分请选择“当前评分”。
+  </p>
   <p v-if="invalid" role="status">结束日期应在开始日期当天或之后。</p>
   <p v-else-if="!hasValues" role="status">所选日期内暂无此指标的有效观测。</p>
   <div

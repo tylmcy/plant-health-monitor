@@ -2,3 +2,6 @@ Django>=5.2,<5.3
 numpy>=2.2,<3
 opencv-python-headless>=4.11,<5
 Pillow>=11,<13
+django-otp>=1.5,<2
+qrcode[pil]>=8,<9
+redis>=5,<6
