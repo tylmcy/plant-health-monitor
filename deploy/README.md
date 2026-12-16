@@ -1,6 +1,6 @@
 # 单机生产部署基础
 
-当前提供 Linux 单机配置模板。实际云端安装需要服务器、域名和 TLS 证书。默认继续使用持久化 SQLite，Redis、PostgreSQL 和对象存储迁移另按公测计划执行。
+当前提供 Linux 单机配置模板。实际云端安装需要服务器、域名和 TLS 证书。数据库按 environment.example 使用 MySQL 26.10.0（也可用 SQLite），请求限流使用本机 Redis。
 
 ## 安装步骤
 1. 将仓库放到 /srv/plant-health-monitor，创建独立 plant 系统账号。创建 /var/lib/plant-monitor 并将所有权授予该账号。

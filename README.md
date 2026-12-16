@@ -97,7 +97,7 @@ openspec validate --all --strict
 .venv/bin/python manage.py migrate_sqlite_to_mysql --yes
 ```
 
-生产配置仍要求 `DJANGO_SECRET_KEY`、`DJANGO_ALLOWED_HOSTS`、`GARDEN_RATE_DB`，数据库连接使用 `DATABASE_URL`（或 SQLite 的 `GARDEN_DB`）。
+生产配置仍要求 `DJANGO_SECRET_KEY`、`DJANGO_ALLOWED_HOSTS`、`REDIS_URL`，数据库连接使用 `DATABASE_URL`（或 SQLite 的 `GARDEN_DB`）。
 
 持续集成在 `.github/workflows/ci.yml`：`auth-matrix` 必跑鉴权、越权、审计、账号数据与 TOTP 用例；`regression` 跑 Django 全量测试（Chromium 浏览器）、前端构建和 OpenSpec 校验。仓库已将这两个 job 设为 `main` 的 Required checks，任一失败会阻止合并。
 
@@ -109,14 +109,14 @@ openspec validate --all --strict
 
 ## 请求频率保护
 
-本地默认启用按 IP 的共享令牌桶，状态文件为被 Git 忽略的 .rate-limit.sqlite3。
+本地默认启用 Redis 共享令牌桶，连接 `REDIS_URL`（默认 `redis://127.0.0.1:6379/0`）。
 全局桶容量 120，每秒补充 2 个令牌；登录按「可信 IP + 账号」组合桶（5 次 / 30 秒）加账号慢速桶（10 次 / 小时），连续失败 5 次起进入 30 秒递增到 15 分钟的退避，成功登录后清零。
 注册、上传、邮件与资料修改有单独额度。耗尽后返回 429 和 Retry-After，页面显示中文重试提示。
 
 会话 Cookie 设置 HttpOnly、SameSite=Lax，生产配置强制 Secure；登录成功轮换 session key，注销立即失效，改密使其他会话失效。
 
-单机多个应用进程必须共享同一 GARDEN_RATE_DB 文件；生产多主机需接入共享 Redis 后端并重新验证。
+所有应用进程共享同一 Redis；Redis 不可用时写请求返回 503 和 Retry-After，已授权读取继续。
 直连模式忽略转发头。反向代理部署时只把实际可信代理网段填入 GARDEN_TRUSTED_PROXIES，
 同时配置代理的来源头与源站防火墙。应用限流需配合云端防护和代理层请求体/连接限制。
 
-专用测试运行 .venv/bin/python manage.py test monitor.test_ratelimit。
+专用测试运行 .venv/bin/python manage.py test monitor.test_ratelimit；需要本机 Redis 可用，测试使用第 15 号库并自动清空。

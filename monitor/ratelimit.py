@@ -1,10 +1,11 @@
-"""单机多进程共享的令牌桶，在会话和密码计算之前限制请求。"""
+"""Redis 共享令牌桶，在会话和密码计算之前限制请求。"""
 
 import ipaddress
 import math
-import sqlite3
 import time
+from functools import lru_cache
 
+import redis
 from django.conf import settings
 from django.http import JsonResponse
 from django.utils.crypto import salted_hmac
@@ -12,6 +13,74 @@ from django.utils.crypto import salted_hmac
 # 同一 IP+账号连续失败达到阈值后进入退避；成功登录后清零。
 LOGIN_FAILURE_THRESHOLD = 5
 LOGIN_BACKOFF_SECONDS = (30, 60, 120, 240, 480, 900)
+
+# 一次 Lua 调用检查所有桶；只有全部桶都通过才扣减，避免部分扣减。
+_CONSUME_SCRIPT = """
+local now = tonumber(ARGV[1])
+local wait = 0
+local states = {}
+for i = 1, #KEYS do
+  local key = KEYS[i]
+  local capacity = tonumber(ARGV[2 * i])
+  local period = tonumber(ARGV[2 * i + 1])
+  local row = redis.call('HMGET', key, 'tokens', 'updated')
+  local tokens = tonumber(row[1])
+  local updated = tonumber(row[2])
+  if tokens == nil or updated == nil then
+    tokens = capacity
+  else
+    local delta = now - updated
+    if delta < 0 then delta = 0 end
+    tokens = tokens + delta * (capacity / period)
+    if tokens > capacity then tokens = capacity end
+  end
+  if tokens < 1 then
+    local need = math.ceil((1 - tokens) * period / capacity)
+    if need > wait then wait = need end
+  else
+    states[i] = {key, tokens - 1, period}
+  end
+end
+if wait > 0 then return wait end
+for i = 1, #KEYS do
+  local state = states[i]
+  redis.call('HSET', state[1], 'tokens', state[2], 'updated', now)
+  redis.call('PEXPIRE', state[1], math.ceil(state[3] * 2 * 1000))
+end
+return 0
+"""
+
+_FAILURE_SCRIPT = """
+local now = tonumber(ARGV[1])
+local threshold = tonumber(ARGV[2])
+local failures = redis.call('HINCRBY', KEYS[1], 'failures', 1)
+local wait = 0
+if failures >= threshold then
+  local index = failures - threshold + 1
+  local count = #ARGV - 2
+  if index > count then index = count end
+  wait = tonumber(ARGV[2 + index])
+  redis.call('HSET', KEYS[1], 'locked_until', now + wait)
+end
+redis.call('HSET', KEYS[1], 'updated', now)
+redis.call('PEXPIRE', KEYS[1], 86400000)
+return wait
+"""
+
+
+class RateLimitUnavailable(Exception):
+    """Redis 不可用或调用失败，调用方需要降级或拒绝写入。"""
+
+
+@lru_cache(maxsize=8)
+def _client(url):
+    return redis.Redis.from_url(
+        url,
+        decode_responses=True,
+        socket_connect_timeout=0.5,
+        socket_timeout=1.0,
+        health_check_interval=30,
+    )
 
 
 def client_ip(request):
@@ -31,61 +100,32 @@ def client_ip(request):
         return "invalid"
 
 
-def _bucket_table(conn):
-    conn.execute(
-        "CREATE TABLE IF NOT EXISTS buckets (key TEXT PRIMARY KEY, tokens REAL, updated REAL, expires REAL)"
-    )
-
-
-def _failure_table(conn):
-    conn.execute(
-        "CREATE TABLE IF NOT EXISTS login_failures (key TEXT PRIMARY KEY, failures INTEGER NOT NULL, locked_until REAL NOT NULL, updated REAL NOT NULL)"
-    )
-
-
-def _take(conn, rules, now):
-    """在已开启的事务内计算并扣除全部桶；拒绝时不扣其他桶。"""
-    conn.execute("DELETE FROM buckets WHERE expires <= ?", (now,))
-    states, wait = [], 0
-    for key, capacity, period in rules:
-        row = conn.execute(
-            "SELECT tokens, updated FROM buckets WHERE key=?", (key,)
-        ).fetchone()
-        rate = capacity / period
-        tokens = (
-            capacity
-            if row is None
-            else min(capacity, row[0] + max(0, now - row[1]) * rate)
-        )
-        wait = max(wait, math.ceil((1 - tokens) / rate))
-        states.append((key, max(0, tokens - 1), now, now + period * 2))
-    if wait <= 0:
-        conn.executemany("INSERT OR REPLACE INTO buckets VALUES (?,?,?,?)", states)
-    return max(0, wait)
-
-
-def consume(path, rules, now=None):
-    """一次事务计算并扣除全部桶；拒绝时不扣其他桶，过期状态及时回收。"""
+def consume(url, rules, now=None):
+    """一次 Redis Lua 调用计算并扣除全部桶；拒绝时不扣其他桶。"""
+    if not rules:
+        return 0
     now = time.time() if now is None else now
-    with sqlite3.connect(str(path), timeout=1, isolation_level=None) as conn:
-        conn.execute("PRAGMA busy_timeout=1000")
-        _bucket_table(conn)
-        conn.execute("BEGIN IMMEDIATE")
-        try:
-            wait = _take(conn, rules, now)
-            conn.commit()
-            return wait
-        except Exception:
-            conn.rollback()
-            raise
+    keys = [item[0] for item in rules]
+    args = [str(now)]
+    for _, capacity, period in rules:
+        args.extend((str(capacity), str(period)))
+    try:
+        value = _client(url).eval(_CONSUME_SCRIPT, len(keys), *keys, *args)
+    except redis.RedisError as exc:
+        raise RateLimitUnavailable from exc
+    return max(0, int(value or 0))
 
 
 def _login_ids(ip, account):
-    """账号标识在存储前哈希，避免把登录名和来源 IP 原样写进限流库。"""
+    """账号标识在存储前哈希，避免把登录名和来源 IP 原样写进 Redis。"""
     normalized = account.strip().casefold()
     pair = salted_hmac("rate-login", f"{ip}\x00{normalized}").hexdigest()
     account_id = salted_hmac("rate-account", normalized).hexdigest()
     return pair, account_id
+
+
+def _failure_key(pair):
+    return "failure:" + pair
 
 
 def totp_attempt(ip):
@@ -94,7 +134,7 @@ def totp_attempt(ip):
         return 0
     identity = salted_hmac("rate-totp", ip).hexdigest()
     return consume(
-        settings.RATE_LIMIT_DB,
+        settings.REDIS_URL,
         [("totp:" + identity, *settings.RATE_LIMIT_POLICIES["totp"])],
     )
 
@@ -108,31 +148,18 @@ def login_attempt(ip, account, now=None):
         return 0
     now = time.time() if now is None else now
     pair, account_id = _login_ids(ip, account)
+    try:
+        locked = _client(settings.REDIS_URL).hget(_failure_key(pair), "locked_until")
+    except redis.RedisError as exc:
+        raise RateLimitUnavailable from exc
+    if locked and float(locked) > now:
+        return max(1, math.ceil(float(locked) - now))
     policy = settings.RATE_LIMIT_POLICIES
     rules = [
         ("login:" + pair, *policy["login"]),
         ("login-account:" + account_id, *policy["login_account"]),
     ]
-    with sqlite3.connect(
-        str(settings.RATE_LIMIT_DB), timeout=1, isolation_level=None
-    ) as conn:
-        conn.execute("PRAGMA busy_timeout=1000")
-        _bucket_table(conn)
-        _failure_table(conn)
-        conn.execute("BEGIN IMMEDIATE")
-        try:
-            row = conn.execute(
-                "SELECT locked_until FROM login_failures WHERE key=?", (pair,)
-            ).fetchone()
-            if row and row[0] > now:
-                conn.rollback()
-                return max(1, math.ceil(row[0] - now))
-            wait = _take(conn, rules, now)
-            conn.commit()
-            return wait
-        except Exception:
-            conn.rollback()
-            raise
+    return consume(settings.REDIS_URL, rules, now)
 
 
 def login_failure(ip, account, now=None):
@@ -141,34 +168,18 @@ def login_failure(ip, account, now=None):
         return 0
     now = time.time() if now is None else now
     pair, _ = _login_ids(ip, account)
-    with sqlite3.connect(
-        str(settings.RATE_LIMIT_DB), timeout=1, isolation_level=None
-    ) as conn:
-        conn.execute("PRAGMA busy_timeout=1000")
-        _failure_table(conn)
-        conn.execute("BEGIN IMMEDIATE")
-        try:
-            row = conn.execute(
-                "SELECT failures FROM login_failures WHERE key=?", (pair,)
-            ).fetchone()
-            failures = (row[0] if row else 0) + 1
-            wait = 0
-            locked_until = 0
-            if failures >= LOGIN_FAILURE_THRESHOLD:
-                index = failures - LOGIN_FAILURE_THRESHOLD
-                wait = LOGIN_BACKOFF_SECONDS[
-                    min(index, len(LOGIN_BACKOFF_SECONDS) - 1)
-                ]
-                locked_until = now + wait
-            conn.execute(
-                "INSERT OR REPLACE INTO login_failures VALUES (?,?,?,?)",
-                (pair, failures, locked_until, now),
-            )
-            conn.commit()
-            return wait
-        except Exception:
-            conn.rollback()
-            raise
+    args = [
+        str(now),
+        str(LOGIN_FAILURE_THRESHOLD),
+        *(str(item) for item in LOGIN_BACKOFF_SECONDS),
+    ]
+    try:
+        value = _client(settings.REDIS_URL).eval(
+            _FAILURE_SCRIPT, 1, _failure_key(pair), *args
+        )
+    except redis.RedisError as exc:
+        raise RateLimitUnavailable from exc
+    return int(value or 0)
 
 
 def login_reset(ip, account, now=None):
@@ -176,23 +187,14 @@ def login_reset(ip, account, now=None):
     if not settings.RATE_LIMIT_ENABLED:
         return
     pair, account_id = _login_ids(ip, account)
-    with sqlite3.connect(
-        str(settings.RATE_LIMIT_DB), timeout=1, isolation_level=None
-    ) as conn:
-        conn.execute("PRAGMA busy_timeout=1000")
-        _bucket_table(conn)
-        _failure_table(conn)
-        conn.execute("BEGIN IMMEDIATE")
-        try:
-            conn.execute("DELETE FROM login_failures WHERE key=?", (pair,))
-            conn.execute(
-                "DELETE FROM buckets WHERE key IN (?,?)",
-                ("login:" + pair, "login-account:" + account_id),
-            )
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
+    try:
+        _client(settings.REDIS_URL).delete(
+            _failure_key(pair),
+            "login:" + pair,
+            "login-account:" + account_id,
+        )
+    except redis.RedisError as exc:
+        raise RateLimitUnavailable from exc
 
 
 def response(status, message, retry):
@@ -233,8 +235,8 @@ class RateLimitMiddleware:
                 names.append("profile")
         rules = [(name + ":" + identity, *policy[name]) for name in names]
         try:
-            wait = consume(settings.RATE_LIMIT_DB, rules)
-        except sqlite3.Error:
+            wait = consume(settings.REDIS_URL, rules)
+        except RateLimitUnavailable:
             # 保护状态不可用时禁止写入，轻量读取仍允许经过后续身份校验。
             if request.method not in ("GET", "HEAD", "OPTIONS"):
                 return response(503, "安全保护服务暂不可用，请稍后重试。", 5)

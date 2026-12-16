@@ -1,7 +1,6 @@
 import hashlib
 import json
 import math
-import sqlite3
 from datetime import timedelta
 from functools import wraps
 
@@ -36,6 +35,7 @@ from .models import (
 )
 from .operations import catalogs_for, directory, member_access
 from .ratelimit import (
+    RateLimitUnavailable,
     client_ip,
     login_attempt,
     login_failure,
@@ -69,6 +69,10 @@ def endpoint(methods, public=False):
             try:
                 value = fn(request, **kwargs)
                 return value if isinstance(value, HttpResponse) else JsonResponse(value)
+            except RateLimitUnavailable:
+                return limit_response(
+                    503, "安全保护服务暂不可用，请稍后重试。", 5
+                )
             except (ValueError, ValidationError) as exc:
                 record_pending(request, exc)
                 msg = (
@@ -168,7 +172,7 @@ def account(req, op):
         if op == "login":
             try:
                 wait = login_attempt(ip, name)
-            except sqlite3.Error:
+            except RateLimitUnavailable:
                 return limit_response(503, "安全保护服务暂不可用，请稍后重试。", 5)
             if wait:
                 if op == "login":
@@ -201,7 +205,7 @@ def account(req, op):
             if op == "login":
                 try:
                     wait = login_failure(ip, name)
-                except sqlite3.Error:
+                except RateLimitUnavailable:
                     return limit_response(503, "安全保护服务暂不可用，请稍后重试。", 5)
                 if wait:
                     record_audit(
@@ -231,7 +235,7 @@ def account(req, op):
         if op == "login":
             try:
                 login_reset(ip, name)
-            except sqlite3.Error:
+            except RateLimitUnavailable:
                 return limit_response(503, "安全保护服务暂不可用，请稍后重试。", 5)
             if u.is_staff:
                 # 管理员密码通过后只签发挑战，不建立已认证会话。

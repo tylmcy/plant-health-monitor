@@ -18,8 +18,19 @@ jobs:
     name: 鉴权矩阵（必跑）
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     env:
       GARDEN_TEST_DB: /tmp/garden-auth-matrix.sqlite3
+      REDIS_URL: redis://127.0.0.1:6379/0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,15 +61,27 @@ jobs:
           monitor.test_audit
           monitor.test_account_data
           monitor.test_totp
+          monitor.test_ratelimit
           -v 1
 
   regression:
     name: 全量回归、前端构建与 OpenSpec
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     env:
       GARDEN_TEST_DB: /tmp/garden-regression.sqlite3
       GARDEN_BROWSER_CHANNEL: chromium
+      REDIS_URL: redis://127.0.0.1:6379/0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

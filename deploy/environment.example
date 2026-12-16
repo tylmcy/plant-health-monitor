@@ -3,4 +3,4 @@ DJANGO_SECRET_KEY=
 DJANGO_ALLOWED_HOSTS=plant.example.com
 # MySQL 生产库；驱动为 mysqlclient。也可以继续用 SQLite：GARDEN_DB=/var/lib/plant-monitor/db.sqlite3
 DATABASE_URL=mysql://plant_monitor:replace-me@127.0.0.1:3306/plant_monitor
-GARDEN_RATE_DB=/var/lib/plant-monitor/rate.sqlite3
+REDIS_URL=redis://127.0.0.1:6379/0

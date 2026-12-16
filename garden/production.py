@@ -13,7 +13,7 @@ load_env(Path(__file__).resolve().parent.parent / ".env")
 for name in (
     "DJANGO_SECRET_KEY",
     "DJANGO_ALLOWED_HOSTS",
-    "GARDEN_RATE_DB",
+    "REDIS_URL",
 ):
     if not os.environ.get(name):
         raise ImproperlyConfigured(f"生产环境必须设置 {name}")

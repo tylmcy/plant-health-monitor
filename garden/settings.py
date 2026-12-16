@@ -200,7 +200,7 @@ EMAIL_TIMEOUT = 8
 
 # 每项是桶容量及从空补满所需秒数；令牌随时间连续补充。
 RATE_LIMIT_ENABLED = os.getenv("GARDEN_RATE_LIMIT", "1") == "1"
-RATE_LIMIT_DB = os.getenv("GARDEN_RATE_DB", BASE_DIR / ".rate-limit.sqlite3")
+REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
 RATE_TRUSTED_PROXIES = [
     item.strip()
     for item in os.getenv("GARDEN_TRUSTED_PROXIES", "").split(",")

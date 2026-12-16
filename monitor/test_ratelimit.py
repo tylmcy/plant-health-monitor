@@ -1,46 +1,56 @@
 """使用隔离共享库验证真实入口的频率与角色限制。"""
 
+import os
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import patch
+
+import redis
 
 from django.contrib.auth.models import Permission, User
 from django.test import SimpleTestCase, TestCase, override_settings
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from .ratelimit import client_ip, consume
+from .ratelimit import RateLimitUnavailable, client_ip, consume
+
+REDIS_TEST_URL = os.getenv("GARDEN_TEST_REDIS_URL", "redis://127.0.0.1:6379/15")
 
 
 class BucketTests(SimpleTestCase):
+    def setUp(self):
+        self.redis = redis.Redis.from_url(REDIS_TEST_URL, decode_responses=True)
+        self.redis.flushdb()
+        self.addCleanup(self.redis.close)
+
     def test_refill_and_atomic_multibucket(self):
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / "rate.sqlite3"
-            self.assertEqual(consume(path, [("a", 1, 10)], 100), 0)
-            self.assertEqual(consume(path, [("b", 1, 10), ("a", 1, 10)], 100), 10)
-            self.assertEqual(consume(path, [("b", 1, 10)], 100), 0)
-            self.assertEqual(consume(path, [("a", 1, 10)], 109), 1)
-            self.assertEqual(consume(path, [("a", 1, 10)], 110), 0)
+        self.assertEqual(consume(REDIS_TEST_URL, [("a", 1, 10)], 100), 0)
+        self.assertEqual(
+            consume(REDIS_TEST_URL, [("b", 1, 10), ("a", 1, 10)], 100), 10
+        )
+        self.assertEqual(consume(REDIS_TEST_URL, [("b", 1, 10)], 100), 0)
+        self.assertEqual(consume(REDIS_TEST_URL, [("a", 1, 10)], 109), 1)
+        self.assertEqual(consume(REDIS_TEST_URL, [("a", 1, 10)], 110), 0)
 
     def test_shared_processes(self):
-        with TemporaryDirectory() as folder:
-            path = str(Path(folder) / "rate.sqlite3")
-            with ProcessPoolExecutor(max_workers=2) as pool:
-                waits = list(
-                    pool.map(
-                        consume, [path] * 10, [[("shared", 5, 300)]] * 10, [1000] * 10
-                    )
+        with ProcessPoolExecutor(max_workers=2) as pool:
+            waits = list(
+                pool.map(
+                    consume,
+                    [REDIS_TEST_URL] * 10,
+                    [[("shared", 5, 300)]] * 10,
+                    [1000] * 10,
                 )
-            self.assertEqual(waits.count(0), 5)
+            )
+        self.assertEqual(waits.count(0), 5)
 
 
 class SecurityEntryTests(TestCase):
     def setUp(self):
-        folder = TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
+        self.redis = redis.Redis.from_url(REDIS_TEST_URL, decode_responses=True)
+        self.redis.flushdb()
+        self.addCleanup(self.redis.close)
         config = override_settings(
             RATE_LIMIT_ENABLED=True,
-            RATE_LIMIT_DB=Path(folder.name) / "rate.sqlite3",
+            REDIS_URL=REDIS_TEST_URL,
             RATE_TRUSTED_PROXIES=[],
         )
         config.enable()
@@ -274,11 +284,25 @@ class SecurityEntryTests(TestCase):
             self.assertEqual(client_ip(request), "2001:db8::1")
 
     def test_store_failure_blocks_writes(self):
-        import sqlite3
-
-        with patch("monitor.ratelimit.consume", side_effect=sqlite3.OperationalError):
-            self.assertEqual(self.client.post("/api/account/login").status_code, 503)
+        with patch("monitor.ratelimit.consume", side_effect=RateLimitUnavailable):
+            result = self.client.post("/api/account/login")
+            self.assertEqual(result.status_code, 503)
+            self.assertEqual(result.headers["Retry-After"], "5")
             self.assertEqual(self.client.get("/api/session").status_code, 200)
+
+    def test_redis_unavailable_blocks_writes_and_recovers(self):
+        with override_settings(REDIS_URL="redis://127.0.0.1:1/15"):
+            result = self.client.post(
+                "/api/account/login", {"name": "reader", "password": "Garden123"}
+            )
+            self.assertEqual(result.status_code, 503)
+            self.assertEqual(result.headers["Retry-After"], "5")
+            self.assertEqual(self.client.get("/api/session").status_code, 200)
+        self.redis.flushdb()
+        result = self.client.post(
+            "/api/account/login", {"name": "reader", "password": "Garden123"}
+        )
+        self.assertEqual(result.status_code, 200)
 
     def test_role_forgery_and_disabled_session(self):
         self.client.force_login(self.owner)

@@ -76,7 +76,7 @@
 ### 7. 运行形态：单机最小生产
 
 - **MySQL 26.10.0（本机 Homebrew 包版本 26.10.0.1，已安装并运行在 127.0.0.1:3306；服务端 `SELECT VERSION()` 返回 26.10.0）**：通过环境变量切换；建库使用 `utf8mb4`、InnoDB，去掉 SQLite 的 `IMMEDIATE` 事务选项；先安装 `mysqlclient` 并验证 26.10.0 与 Django 5.2 的事务、唯一约束、JSON、外键和迁移行为；全量回归在 MySQL 26.10.0 上执行，先前 SQLite 测试作为回退基线保留。
-- **Redis 7**：只做共享限流和短期缓存，不做任务队列；Redis 不可用时写请求 503，读请求继续。
+- **Redis 8.12.0**（本机 Homebrew，127.0.0.1:6379）：只做共享限流和短期缓存，不做任务队列；Redis 不可用时写请求 503，读请求继续。
 - **私有影像目录**：`MEDIA_ROOT` 放仓库外，`Photo` 存相对路径 + sha256；Nginx 禁止直连 `/media/`，Django 授权后 `FileResponse`；上传时 Pillow 重编码剥离 EXIF。S3 兼容留接口但不实现。
 - **DB 队列 + 单 worker**：`Job` 表（kind、payload、status、attempts、run_after、locked_at），`run_worker` 用 MySQL InnoDB 的 `select_for_update(skip_locked=True)` 取任务；分析上传返回 202，前端轮询；提醒任务按 `Notice` 唯一键去重。备选 Celery 功能全但多一套 broker/监控，四周内不划算。
 - **备份**：`mysqldump --single-transaction --routines --triggers --hex-blob` + 影像目录 tar，systemd timer 每日执行；恢复脚本在独立 MySQL 库演练，RPO 24h、RTO 2h。

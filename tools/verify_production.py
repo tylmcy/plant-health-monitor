@@ -35,13 +35,14 @@ def verify():
             "DJANGO_SECRET_KEY": secrets.token_urlsafe(60),
             "DJANGO_ALLOWED_HOSTS": "127.0.0.1",
             "GARDEN_DB": folder + "/db.sqlite3",
-            "GARDEN_RATE_DB": folder + "/rate.sqlite3",
+            "DATABASE_URL": "",
+            "REDIS_URL": "redis://127.0.0.1:6379/0",
         }
         for missing in (
             "DJANGO_SECRET_KEY",
             "DJANGO_ALLOWED_HOSTS",
             "GARDEN_DB",
-            "GARDEN_RATE_DB",
+            "REDIS_URL",
         ):
             invalid = dict(env)
             invalid.pop(missing)
