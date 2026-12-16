@@ -87,6 +87,18 @@ npm --prefix frontend run build
 openspec validate --all --strict
 ```
 
+## 数据库切换与迁移
+
+本地默认使用 `db.sqlite3`。在项目根目录放置被 Git 忽略的 `.env`，写入 `DATABASE_URL=mysql://用户:密码@127.0.0.1:3306/库名`，Django 会自动读取并切换到 MySQL；也可以显式设置 `GARDEN_DB_ENGINE=mysql` 及 `GARDEN_DB_NAME`、`GARDEN_DB_USER`、`GARDEN_DB_PASSWORD`、`GARDEN_DB_HOST`、`GARDEN_DB_PORT`。MySQL 需要 `mysqlclient`（见 `requirements-production.txt`）和已加载的时区表。
+
+新库先执行 `manage.py migrate`，再用下面的命令把现有 SQLite 业务数据复制过去；命令会校验行数、外键、影像哈希和自增主键，源库只读，重复导入需显式加 `--force`：
+
+```sh
+.venv/bin/python manage.py migrate_sqlite_to_mysql --yes
+```
+
+生产配置仍要求 `DJANGO_SECRET_KEY`、`DJANGO_ALLOWED_HOSTS`、`GARDEN_RATE_DB`，数据库连接使用 `DATABASE_URL`（或 SQLite 的 `GARDEN_DB`）。
+
 持续集成在 `.github/workflows/ci.yml`：`auth-matrix` 必跑鉴权、越权、审计、账号数据与 TOTP 用例；`regression` 跑 Django 全量测试（Chromium 浏览器）、前端构建和 OpenSpec 校验。仓库已将这两个 job 设为 `main` 的 Required checks，任一失败会阻止合并。
 
 现有测试覆盖重复上传、历史补传、基线变更、暗图、评分明细、趋势与事件恢复、提醒去重、邮箱验证、审核及跨账号隔离。手机宽度浏览器已验证注册、建档、上传、报告、曲线渲染及处置记录。

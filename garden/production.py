@@ -1,18 +1,26 @@
 """单机生产配置；由反向代理终止 TLS，秘密和数据路径显式注入。"""
 
 import os
+from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+
+from .env import load_env
+
+load_env(Path(__file__).resolve().parent.parent / ".env")
 
 # 导入基础配置前检查，避免生产环境意外生成本地密钥。
 for name in (
     "DJANGO_SECRET_KEY",
     "DJANGO_ALLOWED_HOSTS",
-    "GARDEN_DB",
     "GARDEN_RATE_DB",
 ):
     if not os.environ.get(name):
         raise ImproperlyConfigured(f"生产环境必须设置 {name}")
+if not any(
+    os.environ.get(name) for name in ("DATABASE_URL", "GARDEN_DB", "GARDEN_DB_NAME")
+):
+    raise ImproperlyConfigured("生产环境必须设置 DATABASE_URL（或 GARDEN_DB / GARDEN_DB_NAME）")
 if len(os.environ["DJANGO_SECRET_KEY"]) < 50:
     raise ImproperlyConfigured("生产密钥至少 50 个字符")
 if "*" in os.environ["DJANGO_ALLOWED_HOSTS"]:

@@ -13,9 +13,15 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 import secrets
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from django.core.exceptions import ImproperlyConfigured
+
+from .env import load_env
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_env(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -87,15 +93,64 @@ WSGI_APPLICATION = "garden.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    "default": {
+def _mysql_database(name, user, password, host, port):
+    return {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": name,
+        "USER": user,
+        "PASSWORD": password,
+        "HOST": host,
+        "PORT": str(port or 3306),
+        "OPTIONS": {"charset": "utf8mb4"},
+        "TEST": {"NAME": os.getenv("GARDEN_TEST_DB") or f"test_{name}"},
+    }
+
+
+def _database_config():
+    url = os.getenv("DATABASE_URL", "").strip()
+    if url:
+        parsed = urlsplit(url)
+        if parsed.scheme not in {
+            "mysql",
+            "mysql+pymysql",
+            "mysql+mysqldb",
+            "mysql+mysqlclient",
+        }:
+            raise ImproperlyConfigured("DATABASE_URL 必须是 MySQL 连接地址")
+        name = unquote(parsed.path.lstrip("/"))
+        if not name:
+            raise ImproperlyConfigured("DATABASE_URL 必须包含数据库名")
+        return _mysql_database(
+            name,
+            unquote(parsed.username or ""),
+            unquote(parsed.password or ""),
+            parsed.hostname or "127.0.0.1",
+            parsed.port or 3306,
+        )
+    engine = os.getenv("GARDEN_DB_ENGINE", "sqlite").strip().lower()
+    if engine == "mysql":
+        name = os.getenv("GARDEN_DB_NAME", "").strip()
+        if not name:
+            raise ImproperlyConfigured("GARDEN_DB_ENGINE=mysql 时必须设置 GARDEN_DB_NAME")
+        return _mysql_database(
+            name,
+            os.getenv("GARDEN_DB_USER", ""),
+            os.getenv("GARDEN_DB_PASSWORD", ""),
+            os.getenv("GARDEN_DB_HOST", "127.0.0.1"),
+            os.getenv("GARDEN_DB_PORT", "3306"),
+        )
+    if engine != "sqlite":
+        raise ImproperlyConfigured("GARDEN_DB_ENGINE 只支持 sqlite 或 mysql")
+    return {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": os.getenv("GARDEN_DB", BASE_DIR / "db.sqlite3"),
         # 浏览器回归可用独立文件数据库，避免服务线程共享内存连接。
         "TEST": {"NAME": os.getenv("GARDEN_TEST_DB")},
         "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
     }
-}
+
+
+DATABASES = {"default": _database_config()}
 
 
 # Password validation

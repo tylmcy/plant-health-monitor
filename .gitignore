@@ -4,6 +4,8 @@ frontend/dist/
 __pycache__/
 db.sqlite3*
 .local-secret
+.env
+.env.*
 .DS_Store
 
 .ruff_cache/
